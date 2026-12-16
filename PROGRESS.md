@@ -16,10 +16,10 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 - [x] Verzija Nodea u `.nvmrc` (22)
 - [x] `firebase.json`, `.firebaserc`, pravila za Firestore i Storage (sve zabranjeno klijentima)
-- [ ] Backend (`functions/`): TypeScript strict, `package.json` po planu
-- [ ] Zajednički API ugovor `functions/src/types/api.ts`
+- [x] Backend (`functions/`): TypeScript strict, `package.json` po planu
+- [x] Zajednički API ugovor `functions/src/types/api.ts`
 - [ ] Frontend (`frontend/`): Vite + React + TS, alias `@shared`
-- [ ] Emulatori se pokreću
+- [x] Emulatori se pokreću
 - **Gotovo kad:** oboje imate pokrenute emulatore i frontend, `tsc` prolazi u oba projekta, i znate koje glasove imate.
 
 ## Faza 1: MVP bez backenda

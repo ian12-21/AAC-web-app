@@ -18,13 +18,13 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 - [x] `firebase.json`, `.firebaserc`, pravila za Firestore i Storage (sve zabranjeno klijentima)
 - [x] Backend (`functions/`): TypeScript strict, `package.json` po planu
 - [x] Zajednički API ugovor `functions/src/types/api.ts`
-- [ ] Frontend (`frontend/`): Vite + React + TS, alias `@shared`
+- [x] Frontend (`frontend/`): Vite + React + TS, alias `@shared`
 - [x] Emulatori se pokreću
 - **Gotovo kad:** oboje imate pokrenute emulatore i frontend, `tsc` prolazi u oba projekta, i znate koje glasove imate.
 
 ## Faza 1: MVP bez backenda
 
-- [ ] Backend: `GET /api/health` kroz emulator i Vite proxy
+- [x] Backend: `GET /api/health` kroz emulator i Vite proxy
 - [ ] Govor (`speech.ts`) i zaštita od dvostrukog klika
 - [ ] Frontend: 6 kartica u kodu, klik izgovara riječ, CSS Grid
 - **Gotovo kad:** možete korisniku pokazati 6 kartica koje govore. **Ovo nosite na prvi susret.**

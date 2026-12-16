@@ -30,6 +30,7 @@ body {
 }
 
 .board {
+  height: 100%; /* rezerva za preglednike bez dvh */
   height: 100dvh;
   padding: var(--gap);
 }

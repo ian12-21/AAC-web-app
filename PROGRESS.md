@@ -25,7 +25,7 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 ## Faza 1: MVP bez backenda
 
 - [x] Backend: `GET /api/health` kroz emulator i Vite proxy
-- [ ] Govor (`speech.ts`) i zaštita od dvostrukog klika
+- [x] Govor (`speech.ts`) i zaštita od dvostrukog klika
 - [ ] Frontend: 6 kartica u kodu, klik izgovara riječ, CSS Grid
 - **Gotovo kad:** možete korisniku pokazati 6 kartica koje govore. **Ovo nosite na prvi susret.**
 

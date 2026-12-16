@@ -165,3 +165,4 @@ frontend/dist/
 .superpowers/
 *-debug.log
 .firebase/
+.playwright-mcp/

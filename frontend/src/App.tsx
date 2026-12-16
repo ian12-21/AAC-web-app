@@ -1,3 +1,5 @@
+import Board from './components/board/Board';
+
 export default function App() {
-  return <h1>AAC ploča</h1>;
+  return <Board />;
 }

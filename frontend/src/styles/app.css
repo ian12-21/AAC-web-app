@@ -1,0 +1,105 @@
+:root {
+  --bg: #f4f1ea;
+  --card-bg: #ffffff;
+  --text: #111111;
+  --border: #1f2933;
+  --focus: #0b5fff;
+  --pressed: #ffd84d;
+  --gap: clamp(12px, 2.5vmin, 28px);
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden; /* ploča uvijek stane na ekran, bez skrolanja */
+}
+
+.board {
+  height: 100dvh;
+  padding: var(--gap);
+}
+
+.grid {
+  display: grid;
+  height: 100%;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: clamp(8px, 1.5vmin, 16px);
+  border: 4px solid var(--border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.card img {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.card span {
+  font-size: clamp(1.25rem, 4.5vmin, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.card:hover {
+  background: #fffbea;
+}
+
+/* Fokus mora biti jasno vidljiv: NE uklanjati */
+.card:focus-visible {
+  outline: 6px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.card.pressed {
+  background: var(--pressed);
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card.pressed {
+    transform: none;
+  }
+}
+
+/* Uski uspravni ekran (mobitel): 3 stupca daju preuske kartice, pa najviše 2 */
+@media (orientation: portrait) and (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

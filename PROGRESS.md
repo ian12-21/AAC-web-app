@@ -26,7 +26,7 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 - [x] Backend: `GET /api/health` kroz emulator i Vite proxy
 - [x] Govor (`speech.ts`) i zaštita od dvostrukog klika
-- [ ] Frontend: 6 kartica u kodu, klik izgovara riječ, CSS Grid
+- [x] Frontend: 6 kartica u kodu, klik izgovara riječ, CSS Grid
 - **Gotovo kad:** možete korisniku pokazati 6 kartica koje govore. **Ovo nosite na prvi susret.**
 
 ## Faza 2: Ustanove, prijava i čitanje ploče

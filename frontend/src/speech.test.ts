@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSpeakText, hasCroatianVoice, speak } from './speech';
+import { getSpeakText, getVoices, hasCroatianVoice, speak } from './speech';
 
 // Testovi rade u Nodeu, gdje speechSynthesis ne postoji (kao u nekim starijim preglednicima)
 describe('speech', () => {
@@ -18,5 +18,6 @@ describe('speech', () => {
   it('ne ruši se bez speechSynthesis', () => {
     expect(() => speak('Da')).not.toThrow();
     expect(hasCroatianVoice()).toBe(false);
+    expect(getVoices()).toEqual([]);
   });
 });

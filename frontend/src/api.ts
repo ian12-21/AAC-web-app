@@ -1,7 +1,17 @@
-import type { ApiError, Board, Me } from '@shared/api';
+import type {
+  ApiError,
+  Board,
+  Card,
+  Category,
+  CreateCardRequest,
+  CreateCategoryRequest,
+  Me,
+  UpdateCardRequest,
+  UpdateCategoryRequest,
+} from '@shared/api';
 import { auth } from './firebase';
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 const GENERIC_ERROR = 'Nešto je pošlo po zlu. Pokušajte ponovno.';
 const NETWORK_ERROR = 'Nema veze s poslužiteljem. Provjerite internet.';
@@ -35,4 +45,16 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
 export const api = {
   getMe: () => request<Me>('GET', '/me'),
   getBoard: () => request<Board>('GET', '/board'),
+
+  createCategory: (category: CreateCategoryRequest) => request<Category>('POST', '/categories', category),
+  updateCategory: (id: string, changes: UpdateCategoryRequest) =>
+    request<Category>('PATCH', `/categories/${encodeURIComponent(id)}`, changes),
+  deleteCategory: (id: string) => request<void>('DELETE', `/categories/${encodeURIComponent(id)}`),
+  reorderCategories: (ids: string[]) => request<void>('PUT', '/categories/order', { ids }),
+
+  createCard: (card: CreateCardRequest) => request<Card>('POST', '/cards', card),
+  updateCard: (id: string, changes: UpdateCardRequest) =>
+    request<Card>('PATCH', `/cards/${encodeURIComponent(id)}`, changes),
+  deleteCard: (id: string) => request<void>('DELETE', `/cards/${encodeURIComponent(id)}`),
+  reorderCards: (ids: string[]) => request<void>('PUT', '/cards/order', { ids }), // sve kartice jedne kategorije
 };

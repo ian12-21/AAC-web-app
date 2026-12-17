@@ -41,4 +41,17 @@ describe('api', () => {
     mockFetch(async () => new Response('<html></html>', { status: 200 }));
     await expect(api.getBoard()).rejects.toThrow('Nešto je pošlo po zlu');
   });
+
+  it('izmjene idu na prave rute', async () => {
+    const fetchMock = mockFetch(async () => new Response(null, { status: 204 }));
+    await api.deleteCard('a/b');
+    await api.reorderCards(['x', 'y']);
+    await api.updateCategory('c1', { name: 'Igre' });
+    const calls = fetchMock.mock.calls.map(([url, init]) => [init.method, url, init.body]);
+    expect(calls).toEqual([
+      ['DELETE', '/api/cards/a%2Fb', undefined],
+      ['PUT', '/api/cards/order', '{"ids":["x","y"]}'],
+      ['PATCH', '/api/categories/c1', '{"name":"Igre"}'],
+    ]);
+  });
 });

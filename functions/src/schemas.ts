@@ -55,3 +55,6 @@ export const reorderSchema: z.ZodType<ReorderRequest> = z.object({
     .max(500)
     .refine(ids => new Set(ids).size === ids.length, 'Ponovljeni ID'),
 });
+
+// ?q= iz URL-a: Express ga može dati i kao niz (?q=a&q=b), pa i to odbijemo
+export const arasaacQuerySchema = z.object({ q: z.string().trim().min(1).max(100) });

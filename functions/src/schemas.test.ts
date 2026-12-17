@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { HttpError, parseBody } from './http.js';
-import { createCardSchema, reorderSchema, updateCardSchema } from './schemas.js';
+import { arasaacQuerySchema, createCardSchema, reorderSchema, updateCardSchema } from './schemas.js';
 
 const image = { type: 'upload', base64: 'aGk=', contentType: 'image/jpeg' };
 const card = { categoryId: 'c1', label: 'Voda', image };
@@ -32,5 +32,13 @@ describe('sheme', () => {
   it('redoslijed ne smije imati ponovljene ni prazne popise', () => {
     rejectsWith(() => parseBody(reorderSchema, { ids: ['a', 'a'] }), 'Neispravan podatak: ids');
     rejectsWith(() => parseBody(reorderSchema, { ids: [] }), 'Neispravan podatak: ids');
+  });
+
+  it('ARASAAC pretraga traži riječ do 100 znakova', () => {
+    assert.deepEqual(parseBody(arasaacQuerySchema, { q: ' boli me ' }), { q: 'boli me' });
+    rejectsWith(() => parseBody(arasaacQuerySchema, { q: '  ' }), 'Neispravan podatak: q');
+    rejectsWith(() => parseBody(arasaacQuerySchema, {}), 'Neispravan podatak: q');
+    rejectsWith(() => parseBody(arasaacQuerySchema, { q: 'x'.repeat(101) }), 'Neispravan podatak: q');
+    rejectsWith(() => parseBody(arasaacQuerySchema, { q: ['a', 'b'] }), 'Neispravan podatak: q');
   });
 });

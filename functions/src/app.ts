@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import type { ApiError, HealthResponse } from './types/api.js';
 import { bodyParserError, HttpError } from './http.js';
 import { requireAuth } from './middleware/auth.js';
+import arasaacRouter from './routes/arasaac.js';
 import boardRouter from './routes/board.js';
 import cardsRouter from './routes/cards.js';
 import categoriesRouter from './routes/categories.js';
@@ -20,6 +21,7 @@ app.use('/api/me', meRouter);
 app.use('/api/board', boardRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/cards', cardsRouter);
+app.use('/api/arasaac', arasaacRouter);
 
 // Nepostojeća /api ruta: JSON greška umjesto Expressove HTML stranice
 app.use('/api', () => {

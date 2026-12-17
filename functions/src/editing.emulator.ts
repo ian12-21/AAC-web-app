@@ -210,3 +210,24 @@ describe('izolacija uređivanja', () => {
     assert.deepEqual(await getBoard(tokenZora), before);
   });
 });
+
+describe('piktogrami', () => {
+  it('odabrani ARASAAC piktogram sprema se kod nas kao PNG', async () => {
+    const png = Buffer.from(PNG.type === 'upload' ? PNG.base64 : '', 'base64');
+    const urls: string[] = [];
+    const fakeArasaac = (async (input: string | URL | Request) => {
+      urls.push(String(input));
+      return new Response(png);
+    }) as typeof fetch;
+
+    const image = await saveImage(zora, { type: 'arasaac', id: 2248 }, fakeArasaac);
+    assert.deepEqual(urls, ['https://api.arasaac.org/v1/pictograms/2248?download=false']);
+    assert.match(image.path, new RegExp(`^institutions/${zora}/images/.+\\.png$`));
+    assert.ok(await fileExists(image.path));
+  });
+
+  it('pretraga bez riječi vraća 400', async () => {
+    const res = await call(tokenZora, 'GET', '/arasaac/search?q=%20');
+    assert.deepEqual(await json(res, 400), { error: 'Neispravan podatak: q' });
+  });
+});

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { bucket } from '../firebase.js';
 import { HttpError } from '../http.js';
 import type { AudioInput, ImageInput } from '../types/api.js';
+import { fetchPictogram } from './arasaac.js';
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -70,9 +71,15 @@ export async function deleteFilesQuietly(paths: (string | null)[]): Promise<void
   }
 }
 
-export async function saveImage(institutionId: string, image: ImageInput): Promise<SavedFile> {
+// fetchFn: samo testovi ga mijenjaju, da ne ovise o ARASAAC-u
+export async function saveImage(
+  institutionId: string,
+  image: ImageInput,
+  fetchFn: typeof fetch = fetch,
+): Promise<SavedFile> {
   if (image.type === 'arasaac') {
-    throw new HttpError(400, 'Piktogrami još nisu dostupni'); // faza 4
+    // Piktogram spremamo kod sebe, da ploča ne ovisi o dostupnosti ARASAAC-a
+    return saveFile(institutionId, 'images', await fetchPictogram(image.id, fetchFn), 'image/png');
   }
   return saveFile(institutionId, 'images', Buffer.from(image.base64, 'base64'), image.contentType);
 }

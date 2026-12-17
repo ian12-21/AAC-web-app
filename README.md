@@ -20,9 +20,9 @@ Svaki dan, tri terminala:
 # 1: backend se kompajlira pri svakoj promjeni (emulator pokreće functions/lib)
 cd functions && npm run build:watch
 
-# 2: emulatori (u korijenu projekta), UI na http://127.0.0.1:4000
-# Uvijek pokrenuti SVE emulatore (bez --only): servis bez emulatora ide na PRAVI projekt
-firebase emulators:start
+# 2: emulatori (u korijenu projekta): backend 5001, prijava 9099, baza 8080, slike 9199
+# Popis mora sadržavati sva četiri: servis bez emulatora ide na PRAVI projekt
+firebase emulators:start --only functions,auth,firestore,storage
 
 # 3: frontend na http://localhost:5173 (/api ide na emulator funkcija)
 cd frontend && npm run dev

@@ -47,4 +47,9 @@ Za **pravi** projekt: bez gornjih varijabli, s postavljenim `GOOGLE_APPLICATION_
 ### Testovi
 
 - `npm test` u `functions/` i u `frontend/`
-- `npm run test:emulator` u `functions/`: provjerava da svaka ustanova vidi samo svoje podatke. Sam pokreće zasebne emulatore, pa razvojni mogu ostati upaljeni.
+- `npm run test:emulator` u `functions/`: uređivanje ploče sa slikama (Storage) i provjera da svaka ustanova vidi i mijenja samo svoje podatke. Sam pokreće zasebne emulatore (Auth, Firestore, Storage), pa razvojni mogu ostati upaljeni.
+
+### Postavke uređaja
+
+Broj stupaca, brzina govora, glas i PIN za izlaz iz ploče spremaju se u pregledniku (`localStorage`), pa vrijede samo za to računalo ili tablet.
+Zaboravljen PIN: na ekranu za PIN odabrati "Zaboravljen PIN? Odjava"; odjava briše PIN, a ponovna prijava traži lozinku.

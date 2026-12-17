@@ -91,10 +91,13 @@ export default function ItemForm({
               value={speakText}
               maxLength={200}
               placeholder={name || 'npr. Želim vode, molim'}
+              aria-describedby="speak-hint"
               onChange={e => setSpeakText(e.target.value)}
             />
-            <span className="hint">Ako ostane prazno, izgovara se natpis.</span>
           </label>
+          <span id="speak-hint" className="hint">
+            Ako ostane prazno, izgovara se natpis.
+          </span>
           <button type="button" className="button" onClick={() => onPreview(speakText.trim() || name.trim())}>
             Poslušaj
           </button>

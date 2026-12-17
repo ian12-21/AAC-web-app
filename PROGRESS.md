@@ -39,10 +39,10 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 ## Faza 3: Dashboard i uređivanje
 
-- [ ] zod sheme, `POST/PATCH/DELETE` za kartice i kategorije
-- [ ] Spremanje i brisanje slika
-- [ ] Dashboard (pregled, kartice i kategorije, postavke), PIN za izlaz iz ploče
-- [ ] Forma kartice, upload fotografije sa smanjivanjem, redoslijed
+- [x] zod sheme, `POST/PATCH/DELETE` za kartice i kategorije
+- [x] Spremanje i brisanje slika
+- [x] Dashboard (pregled, kartice i kategorije, postavke), PIN za izlaz iz ploče
+- [x] Forma kartice, upload fotografije sa smanjivanjem, redoslijed
 - **Gotovo kad:** zaposlenik ustanove može sam napraviti novu kategoriju s 3 kartice.
 
 ## Faza 4: Glas, piktogrami i članovi

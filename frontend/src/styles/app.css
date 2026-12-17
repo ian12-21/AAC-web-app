@@ -453,6 +453,10 @@ input:focus-visible {
   font-size: 1rem;
 }
 
+.item-actions .button:disabled {
+  cursor: not-allowed; /* npr. ↑ na prvom mjestu; "wait" bi značio da se nešto učitava */
+}
+
 .button.danger {
   border-color: #a11212;
   color: #a11212;
@@ -515,7 +519,7 @@ input:focus-visible {
 
 .pin-keys {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
 }

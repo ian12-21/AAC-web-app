@@ -12,6 +12,7 @@ import type {
   UpdateCardRequest,
   UpdateCategoryRequest,
 } from '@shared/api';
+import { signOut } from 'firebase/auth';
 import { auth } from './firebase';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -40,6 +41,9 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
 
   // Kad backend ne radi, odgovor nije JSON (npr. HTML stranica ili prazno)
   const data: unknown = await res.json().catch(() => null);
+  // 401: prijava više ne vrijedi (uklonjen član, promijenjena lozinka). Odjava vodi na ekran
+  // za prijavu, umjesto da dashboard ostane otvoren i javlja samo greške.
+  if (res.status === 401) await signOut(auth).catch(() => undefined);
   if (!res.ok) throw new Error((data as ApiError | null)?.error ?? GENERIC_ERROR);
   if (data === null) throw new Error(GENERIC_ERROR);
   return data as T;

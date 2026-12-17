@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { recorderSupported, recordingErrorMessage, toAudioInput } from './recorder';
+import { createRecorderControl, recorderSupported, recordingErrorMessage, toAudioInput } from './recorder';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,5 +30,58 @@ describe('recorder', () => {
     expect(recorderSupported()).toBe(true);
     vi.stubGlobal('navigator', {});
     expect(recorderSupported()).toBe(false);
+  });
+});
+
+describe('createRecorderControl', () => {
+  // Lažno pokretanje mikrofona koje završi tek kad ga test pusti
+  function fakeStart() {
+    const calls: { resolve: (stop: () => Promise<Blob>) => void; stopped: boolean }[] = [];
+    const start = (_onAutoStop: (blob: Blob) => void) =>
+      new Promise<() => Promise<Blob>>(resolve => {
+        const call = { resolve, stopped: false };
+        calls.push(call);
+      });
+    const stopFor = (i: number) => async () => {
+      calls[i]!.stopped = true;
+      return new Blob(['x']);
+    };
+    return { start, calls, stopFor };
+  }
+
+  it('dvostruki klik na Snimaj pokreće mikrofon samo jednom', async () => {
+    const fake = fakeStart();
+    const control = createRecorderControl(fake.start);
+    const first = control.start(() => {});
+    const second = await control.start(() => {});
+    expect(second).toBe(false);
+    expect(fake.calls).toHaveLength(1);
+    fake.calls[0]!.resolve(fake.stopFor(0));
+    expect(await first).toBe(true);
+  });
+
+  it('zatvorena forma dok se mikrofon pali: mikrofon se odmah gasi, snimka se odbacuje', async () => {
+    const fake = fakeStart();
+    const control = createRecorderControl(fake.start);
+    const onDone = vi.fn();
+    const started = control.start(onDone);
+    control.dispose();
+    fake.calls[0]!.resolve(fake.stopFor(0));
+    expect(await started).toBe(false);
+    await Promise.resolve();
+    expect(fake.calls[0]!.stopped).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('zaustavljanje daje snimku kroz onDone', async () => {
+    const fake = fakeStart();
+    const control = createRecorderControl(fake.start);
+    const onDone = vi.fn();
+    const started = control.start(onDone);
+    fake.calls[0]!.resolve(fake.stopFor(0));
+    await started;
+    await control.stop();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(fake.calls[0]!.stopped).toBe(true);
   });
 });

@@ -73,3 +73,26 @@ describe('fetchPictogram', () => {
     await rejectsWith(fetchPictogram(7, stub(status(503)).fetchFn), 502);
   });
 });
+
+describe('ARASAAC koji ne odgovara', () => {
+  it('zahtjev ima rok, a istek roka javlja 502', async () => {
+    const signals: unknown[] = [];
+    const hanging = (async (_url: string | URL | Request, init?: RequestInit) => {
+      signals.push(init?.signal);
+      throw new DOMException('Isteklo', 'TimeoutError');
+    }) as typeof fetch;
+    await rejectsWith(searchPictograms('voda', hanging), 502);
+    await rejectsWith(fetchPictogram(7, hanging), 502);
+    assert.equal(signals.length, 2);
+    assert.ok(signals.every(signal => signal instanceof AbortSignal), 'fetch mora dobiti signal s rokom');
+  });
+
+  it('prekid usred preuzimanja slike također javlja 502', async () => {
+    const broken = new ReadableStream({
+      pull(controller) {
+        controller.error(new DOMException('Isteklo', 'TimeoutError'));
+      },
+    });
+    await rejectsWith(fetchPictogram(7, stub(() => new Response(broken)).fetchFn), 502);
+  });
+});

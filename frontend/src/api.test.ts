@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { getIdToken } = vi.hoisted(() => ({ getIdToken: vi.fn(async () => 'token123') }));
+const { signOut } = vi.hoisted(() => ({ signOut: vi.fn(async () => undefined) }));
 vi.mock('./firebase', () => ({ auth: { currentUser: { getIdToken } } }));
+vi.mock('firebase/auth', () => ({ signOut }));
 
 import { api } from './api';
 
@@ -11,7 +13,10 @@ function mockFetch(impl: () => Promise<Response>) {
   return fetchMock;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  signOut.mockClear();
+});
 
 describe('api', () => {
   it('šalje token i vraća podatke', async () => {
@@ -68,5 +73,17 @@ describe('api', () => {
       ['POST', '/api/members', '{"email":"ana@vrtic.hr","role":"member"}'],
       ['DELETE', '/api/members/u%2F1', undefined],
     ]);
+  });
+
+  it('odbijena prijava (npr. uklonjen član) odjavljuje korisnika', async () => {
+    mockFetch(async () => Response.json({ error: 'Neispravan ili istekao token' }, { status: 401 }));
+    await expect(api.getBoard()).rejects.toThrow('Neispravan ili istekao token');
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('ostale greške ne odjavljuju', async () => {
+    mockFetch(async () => Response.json({ error: 'Nemate ovlasti za ovu radnju' }, { status: 403 }));
+    await expect(api.getMembers()).rejects.toThrow('Nemate ovlasti');
+    expect(signOut).not.toHaveBeenCalled();
   });
 });

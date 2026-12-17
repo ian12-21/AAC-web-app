@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AudioState } from '../../audioChange';
-import { MAX_RECORDING_MS, recorderSupported, recordingErrorMessage, startRecording } from '../../recorder';
+import {
+  createRecorderControl,
+  MAX_RECORDING_MS,
+  recorderSupported,
+  recordingErrorMessage,
+  type RecorderControl,
+} from '../../recorder';
 
 interface VoiceRecorderProps {
   audioUrl: string | null; // snimka koja je već spremljena
@@ -13,9 +19,18 @@ const MAX_SECONDS = MAX_RECORDING_MS / 1000;
 // Snimanje vlastitog glasa za karticu; snimka se spremi tek s cijelom formom
 export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecorderProps) {
   const [recording, setRecording] = useState(false);
+  const [starting, setStarting] = useState(false); // preglednik pali mikrofon (ili pita za dozvolu)
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const stopRef = useRef<(() => Promise<Blob>) | null>(null);
+  const control = useRef<RecorderControl | null>(null);
+
+  // Nastaje u efektu (ne u renderu), da ga React-ov dvostruki mount u razvoju ne ostavi ugašenog.
+  // Zatvaranje forme, i usred snimanja ili dok se mikrofon pali: mikrofon se gasi.
+  useEffect(() => {
+    const current = createRecorderControl();
+    control.current = current;
+    return () => current.dispose();
+  }, []);
 
   // Nova snimka još nije na serveru, pa je za slušanje treba lokalni URL
   const [newUrl, setNewUrl] = useState<string | null>(null);
@@ -34,9 +49,6 @@ export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecord
     return () => clearInterval(timer);
   }, [recording]);
 
-  // Izlazak iz forme usred snimanja: ugasi mikrofon
-  useEffect(() => () => void stopRef.current?.(), []);
-
   const playable = state.kind === 'new' ? newUrl : state.kind === 'keep' ? audioUrl : null;
 
   if (!recorderSupported()) {
@@ -44,25 +56,27 @@ export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecord
   }
 
   function finish(blob: Blob): void {
-    stopRef.current = null;
     setRecording(false);
     if (blob.size > 0) onChange({ kind: 'new', blob });
   }
 
   async function start(): Promise<void> {
     setError(null);
+    setStarting(true);
     try {
-      stopRef.current = await startRecording(finish);
-      setSeconds(0);
-      setRecording(true);
+      if (await control.current?.start(finish)) {
+        setSeconds(0);
+        setRecording(true);
+      }
     } catch (err) {
       setError(recordingErrorMessage(err));
+    } finally {
+      setStarting(false);
     }
   }
 
   async function stop(): Promise<void> {
-    const stopFn = stopRef.current;
-    if (stopFn) finish(await stopFn());
+    await control.current?.stop();
   }
 
   function play(url: string): void {
@@ -86,7 +100,7 @@ export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecord
             Zaustavi
           </button>
         ) : (
-          <button type="button" className="button" onClick={() => void start()}>
+          <button type="button" className="button" disabled={starting} onClick={() => void start()}>
             {playable ? 'Snimi ponovno' : 'Snimaj'}
           </button>
         )}

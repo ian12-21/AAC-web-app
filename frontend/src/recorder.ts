@@ -55,3 +55,50 @@ export function recordingErrorMessage(err: unknown): string {
   if (name === 'NotFoundError') return 'Mikrofon nije pronađen.';
   return 'Snimanje nije uspjelo.';
 }
+
+// Jedno snimanje u isto vrijeme, i nikad mikrofon koji ostane upaljen nakon zatvaranja forme
+export interface RecorderControl {
+  start(onDone: (blob: Blob) => void): Promise<boolean>; // false: već snima/pali se, ili je zatvoreno
+  stop(): Promise<void>;
+  dispose(): void; // forma se zatvorila: ugasi mikrofon, snimku odbaci
+}
+
+export function createRecorderControl(start = startRecording): RecorderControl {
+  let starting = false;
+  let stopFn: (() => Promise<Blob>) | null = null;
+  let disposed = false;
+  let done: ((blob: Blob) => void) | null = null;
+
+  const finish = (blob: Blob) => {
+    stopFn = null;
+    if (!disposed) done?.(blob);
+  };
+
+  return {
+    async start(onDone) {
+      if (starting || stopFn || disposed) return false;
+      starting = true;
+      done = onDone;
+      try {
+        const stop = await start(finish);
+        if (disposed) {
+          void stop(); // forma je zatvorena dok je preglednik palio mikrofon
+          return false;
+        }
+        stopFn = stop;
+        return true;
+      } finally {
+        starting = false;
+      }
+    },
+    async stop() {
+      const stop = stopFn;
+      if (stop) finish(await stop());
+    },
+    dispose() {
+      disposed = true;
+      void stopFn?.();
+      stopFn = null;
+    },
+  };
+}

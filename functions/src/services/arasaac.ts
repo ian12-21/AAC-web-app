@@ -6,12 +6,13 @@ type Fetch = typeof fetch;
 
 const API = 'https://api.arasaac.org/v1/pictograms';
 const MAX_RESULTS = 30;
+const TIMEOUT_MS = 8000; // ARASAAC koji visi ne smije zadržati spremanje kartice do isteka funkcije
 const unavailable = () => new HttpError(502, 'ARASAAC trenutno nije dostupan');
 
 // fetchFn se može zamijeniti u testovima, da ne ovise o mreži
 async function get(url: string, fetchFn: Fetch): Promise<Response> {
   try {
-    return await fetchFn(url);
+    return await fetchFn(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch {
     throw unavailable();
   }
@@ -34,5 +35,9 @@ export async function fetchPictogram(id: number, fetchFn: Fetch = fetch): Promis
   const res = await get(`${API}/${id}?download=false`, fetchFn);
   if (res.status === 404) throw new HttpError(404, 'Piktogram nije pronađen');
   if (!res.ok) throw unavailable();
-  return Buffer.from(await res.arrayBuffer());
+  try {
+    return Buffer.from(await res.arrayBuffer()); // i čitanje slike pada pod rok iz get()
+  } catch {
+    throw unavailable();
+  }
 }

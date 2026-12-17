@@ -1,0 +1,44 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const { getIdToken } = vi.hoisted(() => ({ getIdToken: vi.fn(async () => 'token123') }));
+vi.mock('./firebase', () => ({ auth: { currentUser: { getIdToken } } }));
+
+import { api } from './api';
+
+function mockFetch(impl: () => Promise<Response>) {
+  const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(impl);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('api', () => {
+  it('šalje token i vraća podatke', async () => {
+    const board = { categories: [], cards: [] };
+    const fetchMock = mockFetch(async () => Response.json(board));
+    expect(await api.getBoard()).toEqual(board);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('/api/board');
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer token123' });
+  });
+
+  it('prenosi poruku backenda', async () => {
+    mockFetch(async () => Response.json({ error: 'Niste prijavljeni' }, { status: 401 }));
+    await expect(api.getMe()).rejects.toThrow('Niste prijavljeni');
+  });
+
+  it('bez mreže daje poruku na hrvatskom', async () => {
+    mockFetch(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(api.getBoard()).rejects.toThrow('Provjerite internet');
+  });
+
+  it('podnosi odgovor koji nije JSON', async () => {
+    mockFetch(async () => new Response('<h1>Bad gateway</h1>', { status: 502 }));
+    await expect(api.getBoard()).rejects.toThrow('Nešto je pošlo po zlu');
+    mockFetch(async () => new Response('<html></html>', { status: 200 }));
+    await expect(api.getBoard()).rejects.toThrow('Nešto je pošlo po zlu');
+  });
+});

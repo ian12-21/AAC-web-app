@@ -31,10 +31,10 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 ## Faza 2: Ustanove, prijava i čitanje ploče
 
-- [ ] `createInstitution.ts` s početnim karticama
-- [ ] `requireAuth` s custom claimsima, `GET /api/me`, `GET /api/board`
-- [ ] Login, postavljanje lozinke, `api.ts`, `useApi`
-- [ ] Ploča s kategorijama i gumbom "Natrag"
+- [x] `createInstitution.ts` s početnim karticama
+- [x] `requireAuth` s custom claimsima, `GET /api/me`, `GET /api/board`
+- [x] Login, postavljanje lozinke, `api.ts`, `useApi`
+- [x] Ploča s kategorijama i gumbom "Natrag"
 - **Gotovo kad:** u emulatoru postoje dvije ustanove, i prijavljeni iz svake vidi samo svoju ploču.
 
 ## Faza 3: Dashboard i uređivanje

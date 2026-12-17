@@ -28,4 +28,23 @@ firebase emulators:start
 cd frontend && npm run dev
 ```
 
-Testovi: `npm test` u `functions/` i u `frontend/`.
+### Nova ustanova
+
+Računi se ne otvaraju u aplikaciji, nego skriptom (ustanova, prvi admin i početne kartice). Emulatori moraju raditi:
+
+```bash
+cd functions
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+npm run create-institution -- "Testni vrtić" admin@test.hr
+```
+
+Skripta ispiše link za postavljanje lozinke. U emulatoru na njegov kraj dodajte `&newPassword=<lozinka>` i otvorite ga.
+Emulatori pri gašenju brišu sve podatke, pa ustanovu nakon ponovnog pokretanja treba opet kreirati.
+
+Za **pravi** projekt: bez gornjih varijabli, s postavljenim `GOOGLE_APPLICATION_CREDENTIALS` (plan, 10.8) i s `--production` na kraju naredbe.
+
+### Testovi
+
+- `npm test` u `functions/` i u `frontend/`
+- `npm run test:emulator` u `functions/`: provjerava da svaka ustanova vidi samo svoje podatke. Sam pokreće zasebne emulatore, pa razvojni mogu ostati upaljeni.

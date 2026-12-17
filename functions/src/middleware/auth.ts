@@ -12,7 +12,8 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
 
   let decoded: DecodedIdToken;
   try {
-    decoded = await auth.verifyIdToken(token);
+    // true: odbij i token obrisanog ili blokiranog računa (npr. uklonjenog člana), iako nije istekao
+    decoded = await auth.verifyIdToken(token, true);
   } catch {
     throw new HttpError(401, 'Neispravan ili istekao token');
   }
@@ -27,3 +28,11 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   req.user = { uid: decoded.uid, email: decoded.email ?? '', institutionId, role };
   next();
 };
+
+// Za rute koje smije samo određena uloga (npr. upravljanje članovima: samo admin)
+export const requireRole =
+  (role: Role): RequestHandler =>
+  (req, _res, next) => {
+    if (req.user.role !== role) throw new HttpError(403, 'Nemate ovlasti za ovu radnju');
+    next();
+  };

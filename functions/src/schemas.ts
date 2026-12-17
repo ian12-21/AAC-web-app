@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type {
+  AddMemberRequest,
   CreateCardRequest,
   CreateCategoryRequest,
   ReorderRequest,
@@ -58,3 +59,8 @@ export const reorderSchema: z.ZodType<ReorderRequest> = z.object({
 
 // ?q= iz URL-a: Express ga može dati i kao niz (?q=a&q=b), pa i to odbijemo
 export const arasaacQuerySchema = z.object({ q: z.string().trim().min(1).max(100) });
+
+export const addMemberSchema: z.ZodType<AddMemberRequest> = z.object({
+  email: z.string().trim().max(254).pipe(z.email()),
+  role: z.enum(['admin', 'member']),
+});

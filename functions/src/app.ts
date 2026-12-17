@@ -1,12 +1,13 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { ApiError, HealthResponse } from './types/api.js';
 import { bodyParserError, HttpError } from './http.js';
-import { requireAuth } from './middleware/auth.js';
+import { requireAuth, requireRole } from './middleware/auth.js';
 import arasaacRouter from './routes/arasaac.js';
 import boardRouter from './routes/board.js';
 import cardsRouter from './routes/cards.js';
 import categoriesRouter from './routes/categories.js';
 import meRouter from './routes/me.js';
+import membersRouter from './routes/members.js';
 
 const app = express();
 app.use(express.json({ limit: '5mb' })); // base64 slike i zvuk
@@ -22,6 +23,7 @@ app.use('/api/board', boardRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/cards', cardsRouter);
 app.use('/api/arasaac', arasaacRouter);
+app.use('/api/members', requireRole('admin'), membersRouter); // samo admin
 
 // Nepostojeća /api ruta: JSON greška umjesto Expressove HTML stranice
 app.use('/api', () => {

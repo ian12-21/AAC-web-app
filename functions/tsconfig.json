@@ -12,5 +12,5 @@
     "sourceMap": true
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.emulator.ts"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.emulator.ts", "src/testing"]
 }

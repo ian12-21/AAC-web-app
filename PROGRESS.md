@@ -10,6 +10,7 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 - [ ] Postaviti **budget alert** (npr. 1 €)
 - [x] Upisati ID projekta u `.firebaserc` (umjesto `demo-aac`) i u `frontend/vite.config.ts` (`PROJECT_ID`)
 - [x] Kopirati `frontend/.env.example` u `frontend/.env.local` i upisati vrijednosti iz konzole
+- [ ] Postaviti hrvatski jezik predloška emaila za lozinku (Authentication → Templates → jezik predloška)
 - [ ] Provjeriti hrvatske glasove u preglednicima: `speechSynthesis.getVoices().filter(v => v.lang.startsWith('hr'))`
 
 ## Faza 0: Priprema
@@ -47,10 +48,10 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 ## Faza 4: Glas, piktogrami i članovi
 
-- [ ] Snimanje glasa, `playCard()` s fallbackom na sintetizator
-- [ ] ARASAAC pretraga
-- [ ] Upozorenje ako nema hrvatskog glasa
-- [ ] Članovi ustanove (`/api/members`, dio dashboarda "Članovi")
+- [x] Snimanje glasa, `playCard()` s fallbackom na sintetizator
+- [x] ARASAAC pretraga
+- [x] Upozorenje ako nema hrvatskog glasa
+- [x] Članovi ustanove (`/api/members`, dio dashboarda "Članovi")
 - **Gotovo kad:** kartica sa snimkom pušta snimku, kartica bez nje sintetizator, a admin može dodati novog člana koji se zatim sam prijavi.
 
 ## Faza 5: Objava i dorada s korisnikom

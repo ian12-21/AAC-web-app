@@ -3,6 +3,8 @@ import type { ApiError, HealthResponse } from './types/api.js';
 import { HttpError } from './http.js';
 import { requireAuth } from './middleware/auth.js';
 import boardRouter from './routes/board.js';
+import cardsRouter from './routes/cards.js';
+import categoriesRouter from './routes/categories.js';
 import meRouter from './routes/me.js';
 
 const app = express();
@@ -16,6 +18,8 @@ app.get('/api/health', (_req, res: Response<HealthResponse>) => {
 app.use('/api', requireAuth); // sve ispod traži prijavu
 app.use('/api/me', meRouter);
 app.use('/api/board', boardRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/cards', cardsRouter);
 
 // Nepostojeća /api ruta: JSON greška umjesto Expressove HTML stranice
 app.use('/api', () => {

@@ -10,15 +10,16 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "test:emulator": "firebase emulators:exec --config ../firebase.test.json --project demo-aac-test --only auth,firestore \"npm run test:emulator:run\"",
-    "test:emulator:run": "tsx --test src/institutions.emulator.ts",
+    "test:emulator": "firebase emulators:exec --config ../firebase.test.json --project demo-aac-test --only auth,firestore,storage \"npm run test:emulator:run\"",
+    "test:emulator:run": "tsx --test --import ./src/setup.emulator.ts \"src/**/*.emulator.ts\"",
     "create-institution": "tsx src/scripts/createInstitution.ts",
     "serve": "npm run build && firebase emulators:start"
   },
   "dependencies": {
     "express": "^5.3.0",
     "firebase-admin": "^14.7.0",
-    "firebase-functions": "^7.4.1"
+    "firebase-functions": "^7.4.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

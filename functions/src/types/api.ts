@@ -52,7 +52,7 @@ export interface CreateCardRequest {
   categoryId: string;
   label: string;
   speakText?: string;
-  order: number;
+  order?: number; // bez njega kartica ide na kraj kategorije
   image: ImageInput;
   audio?: AudioInput | null;
 }
@@ -60,10 +60,15 @@ export type UpdateCardRequest = Partial<CreateCardRequest>;
 
 export interface CreateCategoryRequest {
   name: string;
-  order: number;
+  order?: number; // bez njega kategorija ide na kraj
   image: ImageInput;
 }
 export type UpdateCategoryRequest = Partial<CreateCategoryRequest>;
+
+// PUT /api/categories/order i /api/cards/order: svi ID-jevi novim redom
+export interface ReorderRequest {
+  ids: string[];
+}
 
 export interface AddMemberRequest {
   email: string;

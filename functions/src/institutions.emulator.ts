@@ -114,7 +114,8 @@ describe('ustanove', () => {
 
   it('postojeći email ne ostavlja praznu ustanovu ni ne dira postojeći račun', async () => {
     await assert.rejects(createInstitution(auth, db, { name: 'Duplikat', email: 'ana@sunce.hr' }));
-    assert.equal((await db.collection('institutions').get()).size, 2);
+    const names = (await db.collection('institutions').get()).docs.map(doc => doc.get('name') as string);
+    assert.ok(!names.includes('Duplikat'));
     assert.equal((await auth.getUserByEmail('ana@sunce.hr')).customClaims?.institutionId, sunce);
   });
 

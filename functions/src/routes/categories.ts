@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db, institutionCol } from '../firebase.js';
-import { HttpError, parseBody } from '../http.js';
+import { HttpError, parseBody, requireChanges } from '../http.js';
 import { toCategory } from '../mappers.js';
 import { createCategorySchema, reorderSchema, updateCategorySchema } from '../schemas.js';
 import { applyOrder, nextOrder } from '../services/ordering.js';
@@ -37,6 +37,7 @@ router.put('/order', async (req, res) => {
 
 router.patch('/:id', async (req, res) => {
   const body = parseBody(updateCategorySchema, req.body);
+  requireChanges(body);
   // Tražimo unutar ustanove: tuđi ID jednostavno ne postoji
   const ref = institutionCol(req, 'categories').doc(req.params.id);
   const snapshot = await ref.get();

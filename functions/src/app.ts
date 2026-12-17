@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { ApiError, HealthResponse } from './types/api.js';
-import { HttpError } from './http.js';
+import { bodyParserError, HttpError } from './http.js';
 import { requireAuth } from './middleware/auth.js';
 import boardRouter from './routes/board.js';
 import cardsRouter from './routes/cards.js';
@@ -27,7 +27,8 @@ app.use('/api', () => {
 });
 
 // Centralno hvatanje grešaka: Express 5 ovdje šalje i greške iz async ruta
-app.use((err: unknown, _req: Request, res: Response<ApiError>, _next: NextFunction) => {
+app.use((thrown: unknown, _req: Request, res: Response<ApiError>, _next: NextFunction) => {
+  const err = bodyParserError(thrown) ?? thrown;
   if (err instanceof HttpError) {
     res.status(err.status).json({ error: err.message });
     return;

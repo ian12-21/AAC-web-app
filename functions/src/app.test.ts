@@ -37,4 +37,15 @@ describe('API', () => {
     assert.equal(res.status, 401);
     assert.deepEqual(await res.json(), { error: 'Neispravan ili istekao token' });
   });
+
+  it('neispravan JSON vraća JSON 400, a prevelik zahtjev 413', async () => {
+    const post = (body: string) =>
+      fetch(`${base}/api/cards`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const broken = await post('{"label": ');
+    assert.equal(broken.status, 400);
+    assert.deepEqual(await broken.json(), { error: 'Neispravan podatak: tijelo zahtjeva' });
+    const huge = await post(JSON.stringify({ base64: 'a'.repeat(6 * 1024 * 1024) }));
+    assert.equal(huge.status, 413);
+    assert.deepEqual(await huge.json(), { error: 'Datoteka je prevelika' });
+  });
 });

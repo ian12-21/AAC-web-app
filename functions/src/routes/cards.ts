@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { FieldValue } from 'firebase-admin/firestore';
 import { institutionCol } from '../firebase.js';
-import { HttpError, parseBody } from '../http.js';
+import { HttpError, parseBody, requireChanges } from '../http.js';
 import { toCard } from '../mappers.js';
 import { createCardSchema, reorderSchema, updateCardSchema } from '../schemas.js';
 import { applyOrder, nextOrder } from '../services/ordering.js';
@@ -58,6 +58,7 @@ router.put('/order', async (req, res) => {
 router.patch('/:id', async (req, res) => {
   const { institutionId } = req.user;
   const body = parseBody(updateCardSchema, req.body);
+  requireChanges(body);
   const col = institutionCol(req, 'cards');
   const ref = col.doc(req.params.id);
   const snapshot = await ref.get();

@@ -6,6 +6,7 @@ import { after, before, describe, it } from 'node:test';
 import app from './app.js';
 import { auth, bucket, db } from './firebase.js';
 import { createInstitution } from './services/institutions.js';
+import { saveImage, withNewFiles } from './services/storage.js';
 import type { Board, Card, Category, ImageInput } from './types/api.js';
 import type { CardDoc, CategoryDoc } from './types/db.js';
 
@@ -161,6 +162,29 @@ describe('uređivanje', () => {
     const fake = { ...PNG, base64: Buffer.from('nije slika').toString('base64') };
     const bad = await call(tokenZora, 'POST', '/cards', { categoryId: category!.id, label: 'X', image: fake });
     assert.deepEqual(await json(bad, 400), { error: 'Datoteka nije ispravna slika' });
+  });
+});
+
+describe('greške pri spremanju', () => {
+  it('ako upis u bazu ne uspije, nova slika se obriše', async () => {
+    const image = await saveImage(zora, PNG);
+    assert.ok(await fileExists(image.path));
+    await assert.rejects(
+      withNewFiles([image], async () => {
+        throw new Error('baza ne radi');
+      }),
+      /baza ne radi/,
+    );
+    assert.equal(await fileExists(image.path), false);
+  });
+
+  it('izmjena bez ijednog polja vraća 400', async () => {
+    const [card] = (await getBoard(tokenZora)).cards;
+    const res = await call(tokenZora, 'PATCH', `/cards/${card!.id}`, {});
+    assert.deepEqual(await json(res, 400), { error: 'Nema promjena za spremanje' });
+    const [category] = (await getBoard(tokenZora)).categories;
+    const res2 = await call(tokenZora, 'PATCH', `/categories/${category!.id}`, {});
+    assert.deepEqual(await json(res2, 400), { error: 'Nema promjena za spremanje' });
   });
 });
 

@@ -1,11 +1,14 @@
 import type {
+  AddMemberRequest,
   ApiError,
+  ArasaacResult,
   Board,
   Card,
   Category,
   CreateCardRequest,
   CreateCategoryRequest,
   Me,
+  Member,
   UpdateCardRequest,
   UpdateCategoryRequest,
 } from '@shared/api';
@@ -57,4 +60,11 @@ export const api = {
     request<Card>('PATCH', `/cards/${encodeURIComponent(id)}`, changes),
   deleteCard: (id: string) => request<void>('DELETE', `/cards/${encodeURIComponent(id)}`),
   reorderCards: (ids: string[]) => request<void>('PUT', '/cards/order', { ids }), // sve kartice jedne kategorije
+
+  searchArasaac: (q: string) => request<ArasaacResult[]>('GET', `/arasaac/search?q=${encodeURIComponent(q)}`),
+
+  // Samo admin (backend ostalima vraća 403)
+  getMembers: () => request<Member[]>('GET', '/members'),
+  addMember: (member: AddMemberRequest) => request<Member>('POST', '/members', member),
+  removeMember: (uid: string) => request<void>('DELETE', `/members/${encodeURIComponent(uid)}`),
 };

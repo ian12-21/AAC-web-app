@@ -1,0 +1,57 @@
+// Snimanje vlastitog glasa za karticu (mikrofon radi samo na HTTPS-u ili localhostu)
+import type { AudioInput } from '@shared/api';
+import { blobToBase64 } from './image';
+
+export const MAX_RECORDING_MS = 10_000; // riječ ili kratka rečenica; drži zahtjev malim
+
+export const recorderSupported = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  typeof navigator.mediaDevices?.getUserMedia === 'function' &&
+  typeof MediaRecorder !== 'undefined';
+
+// Pokreni snimanje; vraća funkciju koja ga zaustavlja i daje snimku.
+// Nakon MAX_RECORDING_MS snimanje stane samo i snimka stigne kroz onAutoStop.
+export async function startRecording(onAutoStop: (blob: Blob) => void): Promise<() => Promise<Blob>> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  let recorder: MediaRecorder;
+  try {
+    recorder = new MediaRecorder(stream);
+  } catch (err) {
+    stream.getTracks().forEach(track => track.stop());
+    throw err;
+  }
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = event => chunks.push(event.data);
+
+  const finished = new Promise<Blob>(resolve => {
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop()); // ugasi mikrofon (i ikonu u pregledniku)
+      resolve(new Blob(chunks, { type: recorder.mimeType }));
+    };
+  });
+
+  const stop = (): Promise<Blob> => {
+    clearTimeout(timer);
+    if (recorder.state !== 'inactive') recorder.stop();
+    return finished;
+  };
+  const timer = setTimeout(() => void stop().then(onAutoStop), MAX_RECORDING_MS);
+
+  recorder.start();
+  return stop;
+}
+
+// Chrome i Edge snimaju u webm, Safari u mp4
+export async function toAudioInput(blob: Blob): Promise<AudioInput> {
+  return {
+    base64: await blobToBase64(blob),
+    contentType: blob.type.startsWith('audio/mp4') ? 'audio/mp4' : 'audio/webm',
+  };
+}
+
+export function recordingErrorMessage(err: unknown): string {
+  const name = (err as { name?: unknown } | null)?.name;
+  if (name === 'NotAllowedError') return 'Pristup mikrofonu nije dopušten. Dopustite ga u postavkama preglednika.';
+  if (name === 'NotFoundError') return 'Mikrofon nije pronađen.';
+  return 'Snimanje nije uspjelo.';
+}

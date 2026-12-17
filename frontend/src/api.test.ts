@@ -54,4 +54,19 @@ describe('api', () => {
       ['PATCH', '/api/categories/c1', '{"name":"Igre"}'],
     ]);
   });
+
+  it('piktogrami i članovi idu na prave rute', async () => {
+    const fetchMock = mockFetch(async () => new Response(null, { status: 204 }));
+    await api.searchArasaac('boli me');
+    await api.getMembers();
+    await api.addMember({ email: 'ana@vrtic.hr', role: 'member' });
+    await api.removeMember('u/1');
+    const calls = fetchMock.mock.calls.map(([url, init]) => [init.method, url, init.body]);
+    expect(calls).toEqual([
+      ['GET', '/api/arasaac/search?q=boli%20me', undefined],
+      ['GET', '/api/members', undefined],
+      ['POST', '/api/members', '{"email":"ana@vrtic.hr","role":"member"}'],
+      ['DELETE', '/api/members/u%2F1', undefined],
+    ]);
+  });
 });

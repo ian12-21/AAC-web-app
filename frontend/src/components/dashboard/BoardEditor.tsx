@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Board, Card, Category } from '@shared/api';
 import { api } from '../../api';
+import { audioChange } from '../../audioChange';
 import { moveItem, type Settings } from '../../settings';
 import { speak } from '../../speech';
 import type { ApiState } from '../../useApi';
@@ -61,7 +62,7 @@ export default function BoardEditor({ board, settings }: BoardEditorProps) {
       if (form.item) await api.updateCategory(form.item.id, { name: values.name, image });
       else if (values.image) await api.createCategory({ name: values.name, image: values.image });
     } else {
-      const text = { label: values.name, speakText: values.speakText };
+      const text = { label: values.name, speakText: values.speakText, ...(await audioChange(values.audio)) };
       if (form.item) await api.updateCard(form.item.id, { ...text, categoryId: values.categoryId, image });
       else if (values.image) await api.createCard({ ...text, categoryId: values.categoryId, image: values.image });
     }
@@ -82,6 +83,7 @@ export default function BoardEditor({ board, settings }: BoardEditorProps) {
           name: item ? ('label' in item ? item.label : item.name) : '',
           speakText: item && 'speakText' in item ? item.speakText : null,
           imageUrl: item?.imageUrl ?? null,
+          audioUrl: item && 'audioUrl' in item ? item.audioUrl : null,
           categoryId: item && 'categoryId' in item ? item.categoryId : (categoryId ?? ''),
         }}
         onPreview={text => speak(text, settings.rate, settings.voiceURI)}

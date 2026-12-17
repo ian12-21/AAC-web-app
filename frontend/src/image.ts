@@ -28,3 +28,14 @@ export async function resizeImage(file: File, maxSize = 400): Promise<ImageInput
 // Za pregled odabrane slike prije spremanja
 export const imagePreviewUrl = (image: ImageInput): string | null =>
   image.type === 'upload' ? `data:${image.contentType};base64,${image.base64}` : null;
+
+// Datoteka (npr. snimka) → base64 za API, bez "data:...;base64," prefiksa
+export async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  const CHUNK = 0x8000; // u dijelovima, inače String.fromCharCode pukne na većim datotekama
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}

@@ -6,8 +6,11 @@ import { auth } from '../../firebase';
 import type { Settings } from '../../settings';
 import type { ApiState } from '../../useApi';
 import { plural } from '../../plural';
+import ArasaacCredit from './ArasaacCredit';
 import BoardEditor from './BoardEditor';
+import MembersPanel from './MembersPanel';
 import SettingsPanel from './SettingsPanel';
+import VoiceWarning from './VoiceWarning';
 
 interface DashboardProps {
   me: ApiState<Me>;
@@ -21,6 +24,7 @@ const TABS = [
   { id: 'overview', label: 'Pregled' },
   { id: 'editor', label: 'Kartice i kategorije' },
   { id: 'settings', label: 'Postavke' },
+  { id: 'members', label: 'Članovi' }, // samo admin
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
@@ -50,6 +54,8 @@ export default function Dashboard({ me, board, settings, onSettingsChange, onSta
     );
   }
 
+  const isAdmin = me.data.role === 'admin';
+
   return (
     <div className="dash">
       <header className="dash-bar">
@@ -62,7 +68,7 @@ export default function Dashboard({ me, board, settings, onSettingsChange, onSta
         </button>
       </header>
       <nav className="tabs" aria-label="Dijelovi dashboarda">
-        {TABS.map(t => (
+        {TABS.filter(t => t.id !== 'members' || isAdmin).map(t => (
           <button
             key={t.id}
             type="button"
@@ -78,6 +84,7 @@ export default function Dashboard({ me, board, settings, onSettingsChange, onSta
         {tab === 'overview' && <Overview board={board} hasPin={settings.pin !== null} onStartBoard={onStartBoard} />}
         {tab === 'editor' && <BoardEditor board={board} settings={settings} />}
         {tab === 'settings' && <SettingsPanel settings={settings} onChange={onSettingsChange} />}
+        {tab === 'members' && isAdmin && <MembersPanel me={me.data} />}
       </main>
     </div>
   );
@@ -89,6 +96,7 @@ function Overview({ board, hasPin, onStartBoard }: { board: ApiState<Board>; has
   return (
     <section className="section">
       <h2>Pregled</h2>
+      <VoiceWarning />
       {board.data ? (
         <p>
           Na ploči je {categories} {plural(categories, 'kategorija', 'kategorije', 'kategorija')} i {cards}{' '}
@@ -106,6 +114,7 @@ function Overview({ board, hasPin, onStartBoard }: { board: ApiState<Board>; has
         Za izlaz iz ploče držite gumb ✕ u gornjem desnom kutu 3 sekunde
         {hasPin ? ', pa upišite PIN.' : '. PIN za izlaz možete postaviti u Postavkama.'}
       </p>
+      <ArasaacCredit />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { isValidPin, MAX_COLUMNS, MIN_COLUMNS, type Settings } from '../../settings';
 import { getVoices, onVoicesChanged, speak } from '../../speech';
+import VoiceWarning from './VoiceWarning';
 
 interface SettingsPanelProps {
   settings: Settings;
@@ -34,6 +35,7 @@ export default function SettingsPanel({ settings, onChange }: SettingsPanelProps
     <section className="section">
       <h2>Postavke</h2>
       <p className="hint">Postavke vrijede samo za ovo računalo ili tablet.</p>
+      <VoiceWarning />
 
       <fieldset className="choices">
         <legend>Broj stupaca na ploči</legend>

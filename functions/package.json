@@ -10,6 +10,9 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "tsx --test \"src/**/*.test.ts\"",
+    "test:emulator": "firebase emulators:exec --config ../firebase.test.json --project demo-aac-test --only auth,firestore \"npm run test:emulator:run\"",
+    "test:emulator:run": "tsx --test src/institutions.emulator.ts",
+    "create-institution": "tsx src/scripts/createInstitution.ts",
     "serve": "npm run build && firebase emulators:start"
   },
   "dependencies": {

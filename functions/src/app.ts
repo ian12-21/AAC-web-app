@@ -1,14 +1,21 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { ApiError, HealthResponse } from './types/api.js';
 import { HttpError } from './http.js';
+import { requireAuth } from './middleware/auth.js';
+import boardRouter from './routes/board.js';
+import meRouter from './routes/me.js';
 
 const app = express();
 app.use(express.json({ limit: '5mb' })); // base64 slike i zvuk
 
-// Javna ruta: mora ostati IZNAD `app.use('/api', requireAuth)` koji dolazi u fazi 2
+// Javna ruta: mora ostati IZNAD `app.use('/api', requireAuth)` 
 app.get('/api/health', (_req, res: Response<HealthResponse>) => {
   res.json({ status: 'ok' });
 });
+
+app.use('/api', requireAuth); // sve ispod traži prijavu
+app.use('/api/me', meRouter);
+app.use('/api/board', boardRouter);
 
 // Nepostojeća /api ruta: JSON greška umjesto Expressove HTML stranice
 app.use('/api', () => {

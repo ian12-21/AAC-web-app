@@ -8,6 +8,7 @@ let server: Server;
 let base: string;
 
 before(() => {
+  process.env.GOOGLE_CLOUD_PROJECT = 'demo-aac-test'; // inače firebase-admin dugo traži ID projekta na mreži
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -23,10 +24,17 @@ describe('API', () => {
     assert.deepEqual(await res.json(), { status: 'ok' });
   });
 
-  it('nepostojeća /api ruta vraća JSON 404', async () => {
-    const res = await fetch(`${base}/api/nope`);
-    assert.equal(res.status, 404);
-    assert.ok(res.headers.get('content-type')?.includes('application/json'));
-    assert.deepEqual(await res.json(), { error: 'Ruta ne postoji' });
+  it('bez prijave svaka druga ruta vraća JSON 401', async () => {
+    for (const path of ['/api/me', '/api/board', '/api/nope']) {
+      const res = await fetch(`${base}${path}`);
+      assert.equal(res.status, 401);
+      assert.deepEqual(await res.json(), { error: 'Niste prijavljeni' });
+    }
+  });
+
+  it('izmišljeni token vraća 401', async () => {
+    const res = await fetch(`${base}/api/board`, { headers: { Authorization: 'Bearer izmisljeno' } });
+    assert.equal(res.status, 401);
+    assert.deepEqual(await res.json(), { error: 'Neispravan ili istekao token' });
   });
 });

@@ -5,8 +5,8 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 ## Na korisniku (ručno)
 
-- [ ] Kreirati Firebase projekt (Authentication: Email/Password, Firestore, Storage u `us-central1`)
-- [ ] Prebaciti projekt na **Blaze** plan
+- [x] Kreirati Firebase projekt (Authentication: Email/Password, Firestore, Storage u `us-central1`)
+- [x] Prebaciti projekt na **Blaze** plan
 - [ ] Postaviti **budget alert** (npr. 1 €)
 - [x] Upisati ID projekta u `.firebaserc` (umjesto `demo-aac`) i u `frontend/vite.config.ts` (`PROJECT_ID`)
 - [x] Kopirati `frontend/.env.example` u `frontend/.env.local` i upisati vrijednosti iz konzole

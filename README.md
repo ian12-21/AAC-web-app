@@ -9,7 +9,7 @@ Jednom:
 
 ```bash
 nvm use                      # Node 22 iz .nvmrc
-npm install -g firebase-tools
+npm install -g firebase-tools@15.33.0   # verzija 16 traži Javu 25; ova radi s Javom 21
 (cd functions && npm install)
 (cd frontend && npm install && cp .env.example .env.local)   # upisati vrijednosti iz Firebase konzole
 ```
@@ -21,6 +21,7 @@ Svaki dan, tri terminala:
 cd functions && npm run build:watch
 
 # 2: emulatori (u korijenu projekta), UI na http://127.0.0.1:4000
+# Uvijek pokrenuti SVE emulatore (bez --only): servis bez emulatora ide na PRAVI projekt
 firebase emulators:start
 
 # 3: frontend na http://localhost:5173 (/api ide na emulator funkcija)

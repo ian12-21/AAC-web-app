@@ -8,8 +8,8 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 - [ ] Kreirati Firebase projekt (Authentication: Email/Password, Firestore, Storage u `us-central1`)
 - [ ] Prebaciti projekt na **Blaze** plan
 - [ ] Postaviti **budget alert** (npr. 1 €)
-- [ ] Upisati ID projekta u `.firebaserc` (umjesto `demo-aac`) i u `frontend/vite.config.ts` (`PROJECT_ID`)
-- [ ] Kopirati `frontend/.env.example` u `frontend/.env.local` i upisati vrijednosti iz konzole
+- [x] Upisati ID projekta u `.firebaserc` (umjesto `demo-aac`) i u `frontend/vite.config.ts` (`PROJECT_ID`)
+- [x] Kopirati `frontend/.env.example` u `frontend/.env.local` i upisati vrijednosti iz konzole
 - [ ] Provjeriti hrvatske glasove u preglednicima: `speechSynthesis.getVoices().filter(v => v.lang.startsWith('hr'))`
 
 ## Faza 0: Priprema

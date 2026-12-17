@@ -10,7 +10,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "serve": "npm run build && firebase emulators:start --only functions"
+    "serve": "npm run build && firebase emulators:start"
   },
   "dependencies": {
     "express": "^5.3.0",

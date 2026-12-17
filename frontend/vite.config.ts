@@ -2,8 +2,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// Zamijenite pravim ID-om Firebase projekta (isti kao u .firebaserc)
-const PROJECT_ID = 'demo-aac';
+// ID Firebase projekta (mora biti isti kao u .firebaserc)
+const PROJECT_ID = 'aac-web-app-94315';
 
 export default defineConfig({
   plugins: [react()],

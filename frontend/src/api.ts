@@ -13,18 +13,30 @@ import type {
   UpdateCategoryRequest,
 } from '@shared/api';
 import { signOut } from 'firebase/auth';
+import { authErrorCode } from './authErrors';
 import { auth } from './firebase';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 const GENERIC_ERROR = 'Nešto je pošlo po zlu. Pokušajte ponovno.';
 const NETWORK_ERROR = 'Nema veze s poslužiteljem. Provjerite internet.';
+const SESSION_EXPIRED = 'Prijava je istekla. Prijavite se ponovno.';
 
 // <T> = tip odgovora; svaki poziv ispod kaže što očekuje
 async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  let token: string | undefined;
+  try {
+    token = await auth.currentUser?.getIdToken(); // sam osvježi token kad istekne
+  } catch (err) {
+    if (authErrorCode(err) === 'auth/network-request-failed') throw new Error(NETWORK_ERROR);
+    // Spremljena prijava više ne vrijedi (npr. stara prijava iz emulatora, obrisan račun).
+    // Odjava vodi na ekran za prijavu; inače bi korisnik zapeo na "nema veze".
+    await signOut(auth).catch(() => undefined);
+    throw new Error(SESSION_EXPIRED);
+  }
+
   let res: Response;
   try {
-    const token = await auth.currentUser?.getIdToken(); // sam osvježi token kad istekne
     res = await fetch(`/api${path}`, {
       method,
       headers: {

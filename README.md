@@ -70,5 +70,5 @@ Zaboravljen PIN: na ekranu za PIN odabrati "Zaboravljen PIN? Odjava"; odjava bri
 ### Članovi, snimke i piktogrami
 
 - **Članovi:** admin ih dodaje u dashboardu (kartica "Članovi"). Aplikacija novom članu pošalje email za postavljanje lozinke. Uklonjeni član gubi pristup odmah.
-- **Snimljeni glas:** u formi kartice, najviše 10 sekundi. Mikrofon radi samo na `localhost`u ili HTTPS-u.
+- **Vlastiti glas:** u formi kartice, snimka ili učitana zvučna datoteka (MP3, M4A, WAV...), najviše 10 sekundi. Učitanu datoteku preglednik pretvori u kratki wav (tišina na početku i kraju se odreže, od duže datoteke ostane početak). Mikrofon radi samo na `localhost`u ili HTTPS-u; učitavanje radi svugdje.
 - **Piktogrami:** pretraga ARASAAC-a na hrvatskom; odabrani piktogram backend spremi u naš Storage. Licenca (CC BY-NC-SA) traži navođenje autora, koje je ispod pretrage i na Pregledu.

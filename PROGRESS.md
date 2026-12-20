@@ -58,6 +58,8 @@ Kad nešto završite, označite `[x]` u istom commitu u kojem je posao napravlje
 
 - [ ] `firebase deploy`, testiranje na računalu korisnika
 - [ ] Popravci prema povratnim informacijama, pristupačnost
+  - [x] Učitavanje gotove zvučne datoteke za karticu (sintetizator ne zvuči dobro): preglednik je pretvori u kratki wav
+  - [x] Brzi uzastopni dodiri ne puštaju dvije snimke odjednom (novi dodir zaustavi staru)
 - [ ] Priprema prezentacije i demonstracije
 - **Gotovo kad:** korisnik aplikaciju stvarno koristi.
 

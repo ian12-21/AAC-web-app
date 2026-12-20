@@ -406,7 +406,8 @@ export type CardDoc = Omit<Card, 'id'> & {
 
 ```
 institutions/{institutionId}/images/{uuid}.jpg
-institutions/{institutionId}/audio/{uuid}.webm
+institutions/{institutionId}/audio/{uuid}.webm   # snimka (Chrome, Edge); Safari: .m4a
+institutions/{institutionId}/audio/{uuid}.wav    # učitana datoteka (poglavlje 12.3)
 ```
 
 ---
@@ -480,7 +481,7 @@ export type ImageInput =
 
 export interface AudioInput {
   base64: string;
-  contentType: 'audio/webm' | 'audio/mp4';
+  contentType: 'audio/webm' | 'audio/mp4' | 'audio/wav'; // wav: učitana datoteka
 }
 
 export interface CreateCardRequest {
@@ -718,7 +719,7 @@ const imageSchema = z.discriminatedUnion('type', [
 
 const audioSchema = z.object({
   base64: z.string().min(1),
-  contentType: z.enum(['audio/webm', 'audio/mp4']),
+  contentType: z.enum(['audio/webm', 'audio/mp4', 'audio/wav']),
 });
 
 // Tip `z.ZodType<CreateCardRequest>` tjera shemu da odgovara API ugovoru:
@@ -756,6 +757,7 @@ const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'audio/webm': 'webm',
   'audio/mp4': 'm4a',
+  'audio/wav': 'wav', // učitana datoteka; backend provjeri da počinje s "RIFF"
 };
 
 export interface SavedFile {
@@ -1390,6 +1392,7 @@ export function playCard(card: Card, rate = 0.9): void {
 
 - `getVoices()` na prvi poziv često vrati **prazan niz**, zato slušamo `onvoiceschanged`.
 - `cancel()` prije `speak()`: ako korisnik brzo klikne tri kartice, čuje se zadnja, a ne red čekanja.
+- Isto vrijedi za snimke: `speech.ts` pamti snimku koja svira i zaustavi je prije nove (ili prije sintetizatora). Snimka prekinuta tako "ne uspije", ali tada **ne** prelazi na sintetizator, jer to nije prava greška.
 - **Snimljeni glas ima prednost** nad sintetizatorom: djetetu je mamin glas puno bliži od robotskog. Ako se snimka ne može pustiti, kartica ipak progovori preko sintetizatora.
 
 **Hrvatski glas na računalu:** Microsoft Edge obično ima kvalitetne hrvatske glasove, a Chrome na Windowsu ponekad nema nijedan. Aplikacija mora provjeriti `hasCroatianVoice()` i u dashboardu upozoriti zaposlenika.
@@ -1445,6 +1448,19 @@ await api.updateCard(cardId, { audio: await toAudioInput(audioBlob) });
 
 - Mikrofon radi samo na **HTTPS-u ili `localhost`-u** (Firebase Hosting ima HTTPS automatski).
 - `track.stop()` je bitan, inače ikona mikrofona ostane upaljena.
+
+### 12.3 Učitavanje gotove zvučne datoteke
+
+Uz snimanje, u formi kartice je gumb **"Učitaj datoteku"**: npr. riječ snimljena mobitelom ili datoteka od terapeuta. Dodano nakon testiranja, jer sintetizator na hrvatskom često ne zvuči dobro.
+
+Datoteke koje ljudi imaju dolaze u svim formatima (mp3, m4a, wav, ogg/opus iz WhatsAppa), mogu biti duge i velike, a neki formati se ne mogu pustiti na iPadu. Zato ih **preglednik pretvori** prije slanja (`frontend/src/audioFile.ts`):
+
+1. `decodeAudioData` otvori što preglednik zna i prebaci na 22 050 Hz (dovoljno za govor).
+2. Tišina na početku i kraju se odreže (uz 50 ms razmaka, da tihi početak riječi ostane).
+3. Kanali se spoje u jedan, a zadrži se najviše prvih 10 sekundi; forma javi ako je datoteka skraćena.
+4. Rezultat je 16-bitni mono wav (10 s ≈ 440 KB), koji svira na svakom uređaju.
+
+Backend samo prihvati `audio/wav` i provjeri prve bajtove. Nema pretvaranja na serveru (ffmpeg u Cloud Functionu bio bi spor i težak) ni nove biblioteke. Datoteke veće od 20 MB se ni ne otvaraju.
 
 ---
 

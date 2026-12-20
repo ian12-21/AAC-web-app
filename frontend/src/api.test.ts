@@ -16,7 +16,11 @@ function mockFetch(impl: () => Promise<Response>) {
 afterEach(() => {
   vi.unstubAllGlobals();
   signOut.mockClear();
+  getIdToken.mockReset();
+  getIdToken.mockImplementation(async () => 'token123');
 });
+
+const firebaseError = (code: string) => Object.assign(new Error(code), { code });
 
 describe('api', () => {
   it('šalje token i vraća podatke', async () => {
@@ -84,6 +88,21 @@ describe('api', () => {
   it('ostale greške ne odjavljuju', async () => {
     mockFetch(async () => Response.json({ error: 'Nemate ovlasti za ovu radnju' }, { status: 403 }));
     await expect(api.getMembers()).rejects.toThrow('Nemate ovlasti');
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it('odbijena spremljena prijava odjavljuje, a ne javlja grešku mreže', async () => {
+    getIdToken.mockRejectedValue(firebaseError('auth/internal-error')); // INVALID_REFRESH_TOKEN
+    const fetchMock = mockFetch(async () => Response.json({}));
+    await expect(api.getBoard()).rejects.toThrow('Prijava je istekla');
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('bez mreže pri osvježavanju prijave ostaje prijavljen', async () => {
+    getIdToken.mockRejectedValue(firebaseError('auth/network-request-failed'));
+    mockFetch(async () => Response.json({}));
+    await expect(api.getBoard()).rejects.toThrow('Provjerite internet');
     expect(signOut).not.toHaveBeenCalled();
   });
 });

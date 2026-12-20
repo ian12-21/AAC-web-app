@@ -32,8 +32,31 @@ before(() => {
 });
 after(() => server.close());
 
+// Broji samo ono što skripta dira: ostale datoteke testova istovremeno pišu u isti emulator
+async function seedState(): Promise<{ institutions: number; users: number }> {
+  const institutions = await db.collection('institutions').where('name', '==', SEED_INSTITUTION).count().get();
+  const { users } = await auth.getUsers(SEED_USERS.map(({ email }) => ({ email })));
+  return { institutions: institutions.data().count, users: users.length };
+}
+
 describe('testni podaci', () => {
   let institutionId: string;
+
+  it('ako pukne na pola, sve vrati i može se ponoviti', async () => {
+    // Auth kojem createUser pukne na drugom članu
+    const failing = new Proxy(auth, {
+      get(target, prop) {
+        if (prop === 'createUser') {
+          return (props: { email?: string }) =>
+            props.email === 'clan2@t.hr' ? Promise.reject(new Error('simulirani kvar')) : target.createUser(props);
+        }
+        const value = Reflect.get(target, prop) as unknown;
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    await assert.rejects(seedTestInstitution(failing, db), /simulirani kvar/);
+    assert.deepEqual(await seedState(), { institutions: 0, users: 0 });
+  });
 
   it('kreira ustanovu, tri prijave i dodatne kategorije', async () => {
     ({ institutionId } = await seedTestInstitution(auth, db));
@@ -76,10 +99,7 @@ describe('testni podaci', () => {
   });
 
   it('drugo pokretanje baci grešku i ništa ne upiše', async () => {
-    const before = (await db.collection('institutions').get()).size;
-    const users = (await auth.listUsers()).users.length;
     await assert.rejects(seedTestInstitution(auth, db), /već postoj/);
-    assert.equal((await db.collection('institutions').get()).size, before);
-    assert.equal((await auth.listUsers()).users.length, users);
+    assert.deepEqual(await seedState(), { institutions: 1, users: 3 });
   });
 });

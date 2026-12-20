@@ -73,8 +73,23 @@ export async function seedTestInstitution(auth: Auth, db: Firestore): Promise<{ 
     );
   }
 
+  const { institutionId } = await createInstitution(auth, db, { name: SEED_INSTITUTION, email: SEED_USERS[0].email });
+  const institution = db.doc(`institutions/${institutionId}`);
+
+  try {
+    await fillInstitution(auth, db, institutionId);
+  } catch (err) {
+    // Pola ustanove ne smije ostati: ponovno pokretanje bi stalo na "već postoje"
+    await db.recursiveDelete(institution).catch(() => undefined);
+    const { users } = await auth.getUsers(SEED_USERS.map(({ email }) => ({ email })));
+    await auth.deleteUsers(users.map(u => u.uid)).catch(() => undefined);
+    throw err;
+  }
+  return { institutionId };
+}
+
+async function fillInstitution(auth: Auth, db: Firestore, institutionId: string): Promise<void> {
   const [admin, ...members] = SEED_USERS;
-  const { institutionId } = await createInstitution(auth, db, { name: SEED_INSTITUTION, email: admin.email });
   const institution = db.doc(`institutions/${institutionId}`);
   const createdAt = FieldValue.serverTimestamp();
 
@@ -114,6 +129,4 @@ export async function seedTestInstitution(auth: Auth, db: Firestore): Promise<{ 
     });
   });
   await batch.commit();
-
-  return { institutionId };
 }

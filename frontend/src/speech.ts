@@ -34,8 +34,17 @@ export function onVoicesChanged(listener: () => void): () => void {
 export const getSpeakText = (card: Pick<Card, 'label' | 'speakText'>): string =>
   card.speakText || card.label;
 
+// Snimka koja upravo svira; novi dodir je zaustavi, da se dvije ne preklapaju
+let currentAudio: HTMLAudioElement | null = null;
+
+function stopAudio(): void {
+  currentAudio?.pause();
+  currentAudio = null;
+}
+
 // voiceURI: glas izabran u postavkama; ako ga na ovom računalu nema, hrvatski
 export function speak(text: string, rate = 0.9, voiceURI: string | null = null): void {
+  stopAudio();
   if (!synth) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'hr-HR';
@@ -55,8 +64,15 @@ export function playCard(card: Card, rate = 0.9, voiceURI: string | null = null)
   const text = getSpeakText(card);
 
   if (card.audioUrl) {
-    // Snimka iz Cloud Storagea; ako se ne može pustiti, koristi sintetizator
-    new Audio(card.audioUrl).play().catch(() => speak(text, rate, voiceURI));
+    stopAudio();
+    synth?.cancel();
+    const audio = new Audio(card.audioUrl);
+    currentAudio = audio;
+    // Snimka iz Cloud Storagea; ako se ne može pustiti, koristi sintetizator.
+    // Snimka koju je novi dodir prekinuo također "ne uspije": tada ne govori ništa.
+    audio.play().catch(() => {
+      if (currentAudio === audio) speak(text, rate, voiceURI);
+    });
   } else {
     speak(text, rate, voiceURI);
   }

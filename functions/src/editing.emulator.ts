@@ -138,6 +138,19 @@ describe('uređivanje', () => {
     const bad = await call(tokenZora, 'POST', '/cards', { categoryId: category!.id, label: 'X', image: fake });
     assert.deepEqual(await json(bad, 400), { error: 'Datoteka nije ispravna slika' });
   });
+
+  it('učitani zvuk (wav) se spremi kao .wav, a nešto drugo pod imenom wav vrati grešku', async () => {
+    const [card] = (await getBoard(tokenZora)).cards;
+    const wav = { contentType: 'audio/wav', base64: Buffer.from('RIFF....WAVE').toString('base64') };
+    await json<Card>(await call(tokenZora, 'PATCH', `/cards/${card!.id}`, { audio: wav }), 200);
+    const saved = await cardDoc(card!.id);
+    assert.match(saved.audioPath ?? '', /\/audio\/.+\.wav$/);
+    assert.ok(await fileExists(saved.audioPath));
+
+    const fake = { ...wav, base64: Buffer.from('nije zvuk').toString('base64') };
+    const bad = await call(tokenZora, 'PATCH', `/cards/${card!.id}`, { audio: fake });
+    assert.deepEqual(await json(bad, 400), { error: 'Datoteka nije ispravan zvuk' });
+  });
 });
 
 describe('greške pri spremanju', () => {

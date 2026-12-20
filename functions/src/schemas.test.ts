@@ -25,6 +25,17 @@ describe('sheme', () => {
     rejectsWith(() => parseBody(createCardSchema, null), 'Neispravan podatak: tijelo zahtjeva');
   });
 
+  it('zvuk smije biti snimka (webm, mp4) ili učitana datoteka (wav), ništa drugo', () => {
+    for (const contentType of ['audio/webm', 'audio/mp4', 'audio/wav']) {
+      const audio = { base64: 'aGk=', contentType };
+      assert.deepEqual(parseBody(updateCardSchema, { audio }), { audio });
+    }
+    rejectsWith(
+      () => parseBody(updateCardSchema, { audio: { base64: 'aGk=', contentType: 'audio/mpeg' } }),
+      'Neispravan podatak: audio.contentType',
+    );
+  });
+
   it('izmjena smije sadržavati samo dio polja', () => {
     assert.deepEqual(parseBody(updateCardSchema, { label: 'Sok' }), { label: 'Sok' });
   });

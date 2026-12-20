@@ -41,12 +41,14 @@ export async function startRecording(onAutoStop: (blob: Blob) => void): Promise<
   return stop;
 }
 
-// Chrome i Edge snimaju u webm, Safari u mp4
+// Chrome i Edge snimaju u webm, Safari u mp4; učitana datoteka je već pretvorena u wav
 export async function toAudioInput(blob: Blob): Promise<AudioInput> {
-  return {
-    base64: await blobToBase64(blob),
-    contentType: blob.type.startsWith('audio/mp4') ? 'audio/mp4' : 'audio/webm',
-  };
+  const contentType = blob.type.startsWith('audio/mp4')
+    ? 'audio/mp4'
+    : blob.type === 'audio/wav'
+      ? 'audio/wav'
+      : 'audio/webm';
+  return { base64: await blobToBase64(blob), contentType };
 }
 
 export function recordingErrorMessage(err: unknown): string {

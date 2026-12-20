@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { audioFileToWav } from '../../audioFile';
 import type { AudioState } from '../../audioChange';
 import {
   createRecorderControl,
@@ -16,12 +17,15 @@ interface VoiceRecorderProps {
 
 const MAX_SECONDS = MAX_RECORDING_MS / 1000;
 
-// Snimanje vlastitog glasa za karticu; snimka se spremi tek s cijelom formom
+// Vlastiti glas za karticu: snimanje ili učitana datoteka; spremi se tek s cijelom formom
 export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecorderProps) {
   const [recording, setRecording] = useState(false);
   const [starting, setStarting] = useState(false); // preglednik pali mikrofon (ili pita za dozvolu)
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [converting, setConverting] = useState(false); // učitana datoteka se pretvara
+  const [note, setNote] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const control = useRef<RecorderControl | null>(null);
 
   // Nastaje u efektu (ne u renderu), da ga React-ov dvostruki mount u razvoju ne ostavi ugašenog.
@@ -51,17 +55,35 @@ export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecord
 
   const playable = state.kind === 'new' ? newUrl : state.kind === 'keep' ? audioUrl : null;
 
-  if (!recorderSupported()) {
-    return <p className="hint">Ovaj preglednik ne može snimati zvuk. Kartica će koristiti sintetizator.</p>;
-  }
+  const canRecord = recorderSupported();
+  const busy = recording || starting || converting;
 
   function finish(blob: Blob): void {
     setRecording(false);
     if (blob.size > 0) onChange({ kind: 'new', blob });
   }
 
+  async function upload(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // ista datoteka se smije odabrati ponovno
+    if (!file) return;
+    setError(null);
+    setNote(null);
+    setConverting(true);
+    try {
+      const { blob, cut } = await audioFileToWav(file);
+      onChange({ kind: 'new', blob });
+      if (cut) setNote(`Datoteka je dulja od ${MAX_SECONDS} s, pa je spremljen samo početak. Poslušajte je.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Datoteka se ne može učitati.');
+    } finally {
+      setConverting(false);
+    }
+  }
+
   async function start(): Promise<void> {
     setError(null);
+    setNote(null);
     setStarting(true);
     try {
       if (await control.current?.start(finish)) {
@@ -85,36 +107,59 @@ export default function VoiceRecorder({ audioUrl, state, onChange }: VoiceRecord
 
   const description =
     state.kind === 'new'
-      ? 'Nova snimka: spremit će se kad kliknete Spremi.'
+      ? 'Novi zvuk: spremit će se kad kliknete Spremi.'
       : playable
         ? 'Kartica ima snimljeni glas.'
         : 'Nema snimke: kartica koristi sintetizator.';
 
   return (
     <fieldset className="choices recorder">
-      <legend>Snimljeni glas</legend>
-      <p className="hint">{recording ? `Snimam... ${seconds} s (najviše ${MAX_SECONDS} s)` : description}</p>
+      <legend>Vlastiti glas</legend>
+      <p className="hint">
+        {recording
+          ? `Snimam... ${seconds} s (najviše ${MAX_SECONDS} s)`
+          : converting
+            ? 'Učitavam datoteku...'
+            : description}
+      </p>
+      {!canRecord && <p className="hint">Ovaj preglednik ne može snimati, ali možete učitati zvučnu datoteku.</p>}
       <div className="row">
         {recording ? (
           <button type="button" className="button primary" onClick={() => void stop()}>
             Zaustavi
           </button>
         ) : (
-          <button type="button" className="button" disabled={starting} onClick={() => void start()}>
-            {playable ? 'Snimi ponovno' : 'Snimaj'}
+          canRecord && (
+            <button type="button" className="button" disabled={busy} onClick={() => void start()}>
+              {playable ? 'Snimi ponovno' : 'Snimaj'}
+            </button>
+          )
+        )}
+        {!recording && (
+          <button type="button" className="button" disabled={busy} onClick={() => fileInput.current?.click()}>
+            Učitaj datoteku
           </button>
         )}
-        {playable && !recording && (
+        <input ref={fileInput} type="file" accept="audio/*" hidden onChange={e => void upload(e)} />
+        {playable && !busy && (
           <>
             <button type="button" className="button" onClick={() => play(playable)}>
               Poslušaj snimku
             </button>
-            <button type="button" className="button danger" onClick={() => onChange({ kind: 'remove' })}>
+            <button
+              type="button"
+              className="button danger"
+              onClick={() => {
+                setNote(null);
+                onChange({ kind: 'remove' });
+              }}
+            >
               Ukloni snimku
             </button>
           </>
         )}
       </div>
+      {note && <p className="hint">{note}</p>}
       {error && <p className="message error" role="alert">{error}</p>}
     </fieldset>
   );

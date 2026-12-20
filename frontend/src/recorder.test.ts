@@ -12,6 +12,7 @@ describe('recorder', () => {
     });
     expect((await toAudioInput(new Blob([data], { type: 'audio/webm;codecs=opus' }))).contentType).toBe('audio/webm');
     expect((await toAudioInput(new Blob([data]))).contentType).toBe('audio/webm');
+    expect((await toAudioInput(new Blob([data], { type: 'audio/wav' }))).contentType).toBe('audio/wav');
   });
 
   it('greške mikrofona objasni na hrvatskom', () => {

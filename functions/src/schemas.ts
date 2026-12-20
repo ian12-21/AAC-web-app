@@ -19,7 +19,7 @@ const imageSchema = z.discriminatedUnion('type', [
 
 const audioSchema = z.object({
   base64: z.string().min(1),
-  contentType: z.enum(['audio/webm', 'audio/mp4']),
+  contentType: z.enum(['audio/webm', 'audio/mp4', 'audio/wav']), // wav: učitana datoteka
 });
 
 const order = z.number().int().min(0).max(10_000);

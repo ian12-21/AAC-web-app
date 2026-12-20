@@ -9,13 +9,15 @@ const EXTENSIONS = {
   'image/png': 'png',
   'audio/webm': 'webm',
   'audio/mp4': 'm4a',
+  'audio/wav': 'wav',
 } as const;
 type ContentType = keyof typeof EXTENSIONS;
 
-// Prvi bajtovi datoteke: da se pod "slikom" ne spremi nešto drugo
+// Prvi bajtovi datoteke: da se pod "slikom" ili "zvukom" ne spremi nešto drugo
 const SIGNATURES: Partial<Record<ContentType, number[]>> = {
   'image/jpeg': [0xff, 0xd8, 0xff],
   'image/png': [0x89, 0x50, 0x4e, 0x47],
+  'audio/wav': [0x52, 0x49, 0x46, 0x46], // "RIFF"
 };
 
 export interface SavedFile {
@@ -31,7 +33,7 @@ export async function saveFile(
 ): Promise<SavedFile> {
   const signature = SIGNATURES[contentType];
   if (buffer.length === 0 || (signature && !signature.every((byte, i) => buffer[i] === byte))) {
-    throw new HttpError(400, 'Datoteka nije ispravna slika');
+    throw new HttpError(400, folder === 'audio' ? 'Datoteka nije ispravan zvuk' : 'Datoteka nije ispravna slika');
   }
 
   const path = `institutions/${institutionId}/${folder}/${randomUUID()}.${EXTENSIONS[contentType]}`;

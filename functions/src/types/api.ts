@@ -45,7 +45,7 @@ export type ImageInput =
 
 export interface AudioInput {
   base64: string;
-  contentType: 'audio/webm' | 'audio/mp4';
+  contentType: 'audio/webm' | 'audio/mp4' | 'audio/wav'; // wav: učitana datoteka, pretvorena u pregledniku
 }
 
 export interface CreateCardRequest {

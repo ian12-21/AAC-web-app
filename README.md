@@ -12,42 +12,38 @@ nvm use                      # Node 22 iz .nvmrc
 npm install -g firebase-tools@15.33.0   # verzija 16 traži Javu 25; ova radi s Javom 21
 (cd functions && npm install)
 (cd frontend && npm install && cp .env.example .env.local)   # upisati vrijednosti iz Firebase konzole
+(cd functions && cp .env.example .env.local)                  # upisati putanju do ključa (dolje)
 ```
 
-Svaki dan, tri terminala:
+Backend lokalno radi na **pravom** Firebase projektu (prijava, baza i slike su stvarni), pa treba ključ servisnog računa:
+Firebase konzola → Project settings → Service accounts → Generate new private key. Spremite ga **izvan mape projekta**
+(npr. `~/.firebase-keys/aac-web-app.json`) i upišite putanju u `functions/.env.local`. Ključ daje potpun pristup projektu: nikad u git, nikome ga ne šaljite.
+
+Svaki dan, dva terminala:
 
 ```bash
-# 1: backend se kompajlira pri svakoj promjeni (emulator pokreće functions/lib)
-cd functions && npm run build:watch
+# 1: backend na http://localhost:3000, sam se ponovno pokrene pri svakoj promjeni
+cd functions && npm run dev
 
-# 2: emulatori (u korijenu projekta): backend 5001, prijava 9099, baza 8080, slike 9199
-# Popis mora sadržavati sva četiri: servis bez emulatora ide na PRAVI projekt
-firebase emulators:start --only functions,auth,firestore,storage
-
-# 3: frontend na http://localhost:5173 (/api ide na emulator funkcija)
+# 2: frontend na http://localhost:5173 (/api ide na backend)
 cd frontend && npm run dev
 ```
 
 ### Nova ustanova
 
-Računi se ne otvaraju u aplikaciji, nego skriptom (ustanova, prvi admin i početne kartice). Emulatori moraju raditi:
+Računi se ne otvaraju u aplikaciji, nego skriptom (ustanova, prvi admin i početne kartice):
 
 ```bash
 cd functions
-export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
-export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-npm run create-institution -- "Testni vrtić" admin@test.hr
+npm run create-institution -- "Testni vrtić" vas-pravi@email.hr
 ```
 
-Skripta ispiše link za postavljanje lozinke. U emulatoru na njegov kraj dodajte `&newPassword=<lozinka>` i otvorite ga.
-Emulatori pri gašenju brišu sve podatke, pa ustanovu nakon ponovnog pokretanja treba opet kreirati.
-
-Za **pravi** projekt: bez gornjih varijabli, s postavljenim `GOOGLE_APPLICATION_CREDENTIALS` (plan, 10.8) i s `--production` na kraju naredbe.
+Skripta ispiše link za postavljanje lozinke: otvorite ga, postavite lozinku i prijavite se. Koristite email kojem imate pristup.
 
 ### Testovi
 
 - `npm test` u `functions/` i u `frontend/`
-- `npm run test:emulator` u `functions/`: uređivanje ploče sa slikama (Storage), članovi ustanove i provjera da svaka ustanova vidi i mijenja samo svoje podatke. Sam pokreće zasebne emulatore (Auth, Firestore, Storage), pa razvojni mogu ostati upaljeni.
+- `npm run test:emulator` u `functions/`: uređivanje ploče sa slikama (Storage), članovi ustanove i provjera da svaka ustanova vidi i mijenja samo svoje podatke. Sam pokreće lokalne Firebase emulatore s izmišljenim projektom (`demo-aac-test`), pa testovi nikad ne diraju pravi projekt.
 
 ### Postavke uređaja
 
@@ -56,6 +52,6 @@ Zaboravljen PIN: na ekranu za PIN odabrati "Zaboravljen PIN? Odjava"; odjava bri
 
 ### Članovi, snimke i piktogrami
 
-- **Članovi:** admin ih dodaje u dashboardu (kartica "Članovi"). Aplikacija novom članu pošalje email za postavljanje lozinke; u emulatoru se link ne šalje, nego ispiše u terminalu emulatora (na kraj dodati `&newPassword=<lozinka>`). Uklonjeni član gubi pristup odmah.
+- **Članovi:** admin ih dodaje u dashboardu (kartica "Članovi"). Aplikacija novom članu pošalje email za postavljanje lozinke. Uklonjeni član gubi pristup odmah.
 - **Snimljeni glas:** u formi kartice, najviše 10 sekundi. Mikrofon radi samo na `localhost`u ili HTTPS-u.
 - **Piktogrami:** pretraga ARASAAC-a na hrvatskom; odabrani piktogram backend spremi u naš Storage. Licenca (CC BY-NC-SA) traži navođenje autora, koje je ispod pretrage i na Pregledu.

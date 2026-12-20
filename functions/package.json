@@ -9,11 +9,11 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
+    "dev": "tsx watch src/dev/server.ts",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "test:emulator": "firebase emulators:exec --config ../firebase.test.json --project demo-aac-test --only auth,firestore,storage \"npm run test:emulator:run\"",
     "test:emulator:run": "tsx --test --import ./src/setup.emulator.ts \"src/**/*.emulator.ts\"",
-    "create-institution": "tsx src/scripts/createInstitution.ts",
-    "serve": "npm run build && firebase emulators:start"
+    "create-institution": "tsx src/scripts/createInstitution.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

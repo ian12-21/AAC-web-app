@@ -968,14 +968,10 @@ console.log('Pošaljite adminu ovaj link za postavljanje lozinke:');
 console.log(link);
 ```
 
-- **Lokalno (emulatori):** prije pokretanja postavite varijable, da skripta piše u emulatore, a ne u pravi projekt:
+- Skripta piše u **pravi** projekt. U Firebase konzoli (Project settings → Service accounts) generirajte ključ, spremite ga **izvan mape projekta** i upišite putanju u `functions/.env.local` kao `GOOGLE_APPLICATION_CREDENTIALS` (isti ključ koristi i lokalni backend, poglavlje 16.1). Taj ključ daje potpun pristup projektu: nikad ga ne stavljajte u repozitorij niti ga šaljite drugima.
   ```bash
-  export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
-  export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
   npm run create-institution -- "Testni vrtić" admin@test.hr
   ```
-  (Windows PowerShell: `$env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"`, i isto za drugu varijablu.)
-- **Produkcija:** u Firebase konzoli (Project settings → Service accounts) generirajte ključ, spremite ga **izvan mape projekta** i postavite `GOOGLE_APPLICATION_CREDENTIALS` na putanju do njega. Taj ključ daje potpun pristup projektu: nikad ga ne stavljajte u repozitorij niti ga šaljite drugima.
 
 **Podaci o prijavljenom korisniku** (za zaglavlje dashboarda):
 
@@ -1347,7 +1343,7 @@ await api.addMember({ email, role });
 await sendPasswordResetEmail(auth, email); // Firebase novom članu pošalje email za postavljanje lozinke
 ```
 
-Tako ne trebate vlastiti servis za slanje emailova. Na stranici za prijavu dodajte i link **"Zaboravljena lozinka"** koji poziva istu funkciju. Tekst i jezik emaila podešavate u Firebase konzoli (Authentication → Templates). U emulatoru se email ne šalje, nego se link ispiše u terminalu emulatora.
+Tako ne trebate vlastiti servis za slanje emailova. Na stranici za prijavu dodajte i link **"Zaboravljena lozinka"** koji poziva istu funkciju. Tekst i jezik emaila podešavate u Firebase konzoli (Authentication → Templates).
 
 ---
 
@@ -1538,7 +1534,7 @@ Slike se i dalje mogu prikazati preko download URL-ova jer oni sadrže token.
 - Svaki zahtjev se provjerava zod shemom (tip, duljina, format datoteke).
 - Nema javne registracije: ustanove kreirate vi, a članove dodaje admin ustanove.
 - Tajne (ključ servisnog računa) nikad ne idu u kod ni u repozitorij. Unutar Cloud Functions vam ionako ne trebaju.
-- **Testirajte izolaciju:** u emulatoru napravite dvije ustanove i provjerite da prijavljeni iz jedne ne vidi i ne može mijenjati ništa iz druge.
+- **Testirajte izolaciju:** napravite dvije ustanove i provjerite da prijavljeni iz jedne ne vidi i ne može mijenjati ništa iz druge.
 - U aplikaciji napišite kratku obavijest o tome koji se podaci spremaju i gdje.
 
 ---
@@ -1581,52 +1577,44 @@ Ovo je kolegij o asistivnoj tehnologiji, pa će profesor ovdje posebno gledati.
 
 ## 16. Lokalni razvoj i objava
 
-### 16.1 Svakodnevni rad: emulatori
+### 16.1 Svakodnevni rad
 
-Firebase Emulator Suite pokreće Auth, Firestore, Storage i Functions **lokalno na vašem računalu**. Besplatno je, brzo je i ne dirate prave podatke.
+Lokalno pokrećemo backend i frontend, a oboje rade s **pravim** Firebase projektom (Auth, Firestore, Storage). Backendu treba ključ servisnog računa: putanja do njega upisuje se u `functions/.env.local` (predložak je `functions/.env.example`).
 
-Trebaju vam **tri terminala**:
+Trebaju vam **dva terminala**:
 
 ```bash
-# Terminal 1: kompajliranje backenda pri svakoj promjeni
+# Terminal 1: backend (Express) na http://localhost:3000, ponovno se pokrene pri svakoj promjeni
 cd functions
-npm run build:watch
+npm run dev
 
-# Terminal 2: emulatori (u korijenu projekta)
-firebase emulators:start
-
-# Terminal 3: frontend
+# Terminal 2: frontend na http://localhost:5173
 cd frontend
 npm run dev
 ```
 
-**Zašto prvi terminal?** Emulator funkcija pokreće kompajlirani `lib/`, a ne vaše `.ts` datoteke. Bez `build:watch` emulator vrti staru verziju koda, a vi se pitate zašto se promjena ne vidi.
+`npm run dev` u `functions/` pokreće `src/dev/server.ts`: isti Express `app` koji na produkciji pokreće Cloud Function (`index.ts`), samo s `app.listen`. `src/dev/env.ts` učita `.env.local` i postavi ID projekta i bucket.
 
-Emulator UI (pregled baze, storagea, korisnika) je na `http://127.0.0.1:4000`.
-
-Da bi frontend na Viteu slao `/api` zahtjeve emulatoru funkcija:
+Da bi frontend na Viteu slao `/api` zahtjeve lokalnom backendu:
 
 ```ts
 // frontend/vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const PROJECT_ID = 'vas-projekt-id';
-
 export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:5001',
-        rewrite: path => `/${PROJECT_ID}/us-central1/api${path}`,
-      },
+      '/api': 'http://localhost:3000',
     },
   },
 });
 ```
 
 Tako se u kodu uvijek koristi samo `/api/...`, i lokalno i na produkciji.
+
+**Pazite:** lokalno radite na stvarnim podacima koje plaćate. Budget alert (poglavlje 5.1) treba biti postavljen prije prvog pokretanja. Automatski testovi (`npm run test:emulator`) jedini koriste lokalne emulatore, s izmišljenim projektom, da nikad ne diraju prave podatke.
 
 ### 16.2 Preusmjeravanje na produkciji
 
@@ -1758,7 +1746,7 @@ Bilješke sa susreta su ujedno materijal za izvještaj i prezentaciju.
 | Zamka | Rješenje |
 |---|---|
 | Backend: `Cannot find module './app'` | `NodeNext` traži `.js` u importu: `import app from './app.js'`, iako je datoteka `.ts` |
-| Emulator pokreće staru verziju backenda | U `functions` mora raditi `npm run build:watch`; emulator izvršava kompajlirani `lib/` |
+| Backend: `Nema GOOGLE_APPLICATION_CREDENTIALS` | Kopirati `functions/.env.example` u `functions/.env.local` i upisati putanju do ključa |
 | `Property 'user' does not exist on type 'Request'` | `express.d.ts` mora biti unutar `src` (pokriva ga `include` u tsconfigu) |
 | `... must be imported using a type-only import` | Iz `@shared` uvoziti s `import type` |
 | U `types/api.ts` dodana funkcija, frontend se čudno ponaša | Ta datoteka smije sadržavati **samo tipove** (poglavlje 7.2) |
@@ -1768,17 +1756,16 @@ Bilješke sa susreta su ujedno materijal za izvještaj i prezentaciju.
 ### Firebase i aplikacija
 | Zamka | Rješenje |
 |---|---|
-| Neočekivani trošak | Budget alert odmah; razvoj na emulatorima; Storage u `us-central1` |
+| Neočekivani trošak | Budget alert odmah; paziti na petlje zahtjeva u razvoju; Storage u `us-central1` |
 | `getVoices()` vraća prazan niz | Slušati `speechSynthesis.onvoiceschanged` |
 | Nema hrvatskog glasa u Chromeu | Probati Edge; snimljeni glas kao rezerva |
 | `multer` ne radi na Cloud Functions | Slati base64 u JSON-u (poglavlje 9) |
 | Spremanje kartice ne uspije zbog veličine | Smanjiti sliku na frontendu; provjeriti `express.json({ limit })` |
-| `401` na svakom zahtjevu | Provjeriti šalje li `api.ts` header; u razvoju frontend i backend moraju koristiti **isti** Auth emulator |
+| `401` na svakom zahtjevu | Provjeriti šalje li `api.ts` header; frontend i backend moraju koristiti **isti** Firebase projekt (`.env.local` i `.firebaserc`) |
 | `403` "Račun nije povezan ni s jednom ustanovom" | Korisnik nema custom claims: kreirajte ga skriptom ili preko dashboarda, ne ručno u konzoli |
 | Promijenjena uloga ne vrijedi odmah | Claims su u tokenu: korisnik se mora odjaviti i prijaviti, ili frontend pozove `getIdToken(true)` |
 | Ustanova vidi tuđe podatke | Sve putanje graditi preko `institutionCol(req, ...)`; testirati s dvije ustanove |
-| Skripta piše u pravi projekt umjesto u emulator | Prije pokretanja postaviti `FIRESTORE_EMULATOR_HOST` i `FIREBASE_AUTH_EMULATOR_HOST` |
-| Vite proxy ne pogađa funkciju | Provjeriti `PROJECT_ID` i regiju u `vite.config.ts` |
+| Vite proxy ne pogađa backend | U `functions/` mora raditi `npm run dev` (port 3000) |
 | Mikrofon ne radi | Mora biti `localhost` ili HTTPS; provjeriti dopuštenja preglednika |
 | Ikona mikrofona ostaje upaljena | `track.stop()` nakon snimanja |
 | U Storageu ostaju stare datoteke | Kod brisanja i zamjene slike obrisati staru datoteku preko `imagePath` |

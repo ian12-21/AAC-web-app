@@ -13,7 +13,8 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "test:emulator": "firebase emulators:exec --config ../firebase.test.json --project demo-aac-test --only auth,firestore,storage \"npm run test:emulator:run\"",
     "test:emulator:run": "tsx --test --import ./src/setup.emulator.ts \"src/**/*.emulator.ts\"",
-    "create-institution": "tsx src/scripts/createInstitution.ts"
+    "create-institution": "tsx src/scripts/createInstitution.ts",
+    "seed": "tsx src/scripts/seed.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

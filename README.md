@@ -40,6 +40,23 @@ npm run create-institution -- "Testni vrtić" vas-pravi@email.hr
 
 Skripta ispiše link za postavljanje lozinke: otvorite ga, postavite lozinku i prijavite se. Koristite email kojem imate pristup.
 
+### Testni podaci
+
+```bash
+cd functions
+npm run seed
+```
+
+Napravi ustanovu "Testna ustanova" s oko 35 kartica u 7 kategorija i tri prijave, sve s lozinkom `123456` (emailovi se ne šalju):
+
+| Email | Uloga |
+|---|---|
+| `admin@t.hr` | admin |
+| `clan@t.hr` | član |
+| `clan2@t.hr` | član |
+
+Drugo pokretanje stane bez upisa. Podaci ostaju u pravom projektu: prije pravih korisnika promijenite lozinke ili obrišite ove račune (konzola → Authentication).
+
 ### Testovi
 
 - `npm test` u `functions/` i u `frontend/`
